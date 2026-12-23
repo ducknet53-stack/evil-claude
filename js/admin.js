@@ -1,5 +1,6 @@
 import { auth, db } from "./firebase.js";
 import { uploadImage } from "./upload.js";
+import { enablePush, sendPush } from "./push.js";
 // format.js (marked) tembel yükleniyor: markdown hatası admin girişini öldürmesin.
 let formatModule = null;
 async function loadFormat() {
@@ -335,6 +336,8 @@ $("inputForm").addEventListener("submit", async (e) => {
       status: "active",
       adminTyping: false
     }, { merge: true });
+    sendPush({ toUid: currentUserId || currentChatId, title: "Evil Claude",
+      body: (text || "📷 görsel").slice(0, 80), url: "/" });
     isAdminTyping = false;
   } catch (error) {
     console.error("cevap gönderilemedi", error);
@@ -424,4 +427,8 @@ function notifyNewMessage() {
 }
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) document.title = baseTitle;
+});
+
+$("pushBtn")?.addEventListener("click", async () => {
+  $("pushBtn").textContent = await enablePush().catch(() => "bildirim açılamadı");
 });

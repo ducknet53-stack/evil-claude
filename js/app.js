@@ -1,5 +1,6 @@
 import { auth, db } from "./firebase.js";
 import { uploadImage } from "./upload.js";
+import { enablePush, sendPush } from "./push.js";
 // format.js (marked) bilerek statik import edilmiyor: markdown tarafında
 // bir hata olursa giriş/kayıt butonları bir daha ölmesin diye tembel yükleniyor.
 let formatModule = null;
@@ -461,6 +462,9 @@ $("inputForm").addEventListener("submit", async (e) => {
     updateLimitUI();
     setDoc(doc(db, "users", currentUser.uid),
       { msgDate: todayStr(), msgCount: todayCount }, { merge: true }).catch(() => {});
+    sendPush({ toAdmin: true, title: "Evil Claude · yeni mesaj",
+      body: (currentUser.email || "kullanıcı") + ": " + (text || "📷 görsel").slice(0, 80),
+      url: "/admin.html" });
   } catch (error) {
     console.error("mesaj gönderilemedi", error);
     $("sendError").textContent = "mesaj gönderilemedi, tekrar dene";
@@ -517,4 +521,8 @@ function notifyNewMessage() {
 }
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) document.title = baseTitle;
+});
+
+$("pushBtn")?.addEventListener("click", async () => {
+  $("pushBtn").textContent = await enablePush().catch(() => "bildirim açılamadı");
 });
