@@ -17,14 +17,18 @@ export function attachCopyButtons(container) {
     if (pre.querySelector(".copy-btn")) return;
     const btn = document.createElement("button");
     btn.className = "copy-btn";
-    btn.textContent = "kopyala";
+    btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+    btn.title = "kopyala";
+    btn.setAttribute("aria-label", "kopyala");
 
     btn.onclick = async () => {
       const code = pre.querySelector("code")?.innerText || pre.innerText;
       try {
         await navigator.clipboard.writeText(code);
-        btn.textContent = "kopyalandı";
-        setTimeout(() => { btn.textContent = "kopyala"; }, 1500);
+        btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+        setTimeout(() => { btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+    btn.title = "kopyala";
+    btn.setAttribute("aria-label", "kopyala"); }, 1500);
       } catch {
         const ta = document.createElement("textarea");
         ta.value = code;
@@ -32,8 +36,10 @@ export function attachCopyButtons(container) {
         ta.select();
         document.execCommand("copy");
         document.body.removeChild(ta);
-        btn.textContent = "kopyalandı";
-        setTimeout(() => { btn.textContent = "kopyala"; }, 1500);
+        btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+        setTimeout(() => { btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+    btn.title = "kopyala";
+    btn.setAttribute("aria-label", "kopyala"); }, 1500);
       }
     };
     pre.style.position = "relative";
