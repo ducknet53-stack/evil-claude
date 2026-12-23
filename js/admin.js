@@ -1,0 +1,171 @@
+import { auth, db } from "./firebase.js";
+import { uploadImage } from "./upload.js";
+import { renderMarkdown, attachCopyButtons } from "./format.js";
+import {
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  collection, query, orderBy, onSnapshot, doc,
+  setDoc, updateDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const ADMIN_EMAIL = "liveinbox1@outlook.com";
+const $ = (id) => document.getElementById(id);
+let currentChatId = null;
+let pendingFile = null;
+let unsubMessages = null;
+let unsubChats = null;
+let unsubChatDoc = null;
+
+$("loginBtn").onclick = async () => {
+  try {
+    await signInWithEmailAndPassword(auth, $("email").value, $("password").value);
+  } catch (e) { $("authError").textContent = e.message; }
+};
+
+$("logoutBtn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, (user) => {
+  if (user && user.email === ADMIN_EMAIL) {
+    $("authScreen").classList.add("hidden");
+    $("adminScreen").classList.remove("hidden");
+    loadChats();
+  } else if (user) {
+    $("authError").textContent = "bu hesap admin değil.";
+    signOut(auth);
+  } else {
+    $("authScreen").classList.remove("hidden");
+    $("adminScreen").classList.add("hidden");
+    if (unsubMessages) unsubMessages();
+    if (unsubChats) unsubChats();
+    if (unsubChatDoc) unsubChatDoc();
+  }
+});
+
+function loadChats() {
+  const q = query(collection(db, "chats"), orderBy("lastMessageAt", "desc"));
+  unsubChats = onSnapshot(q, (snap) => {
+    const list = [];
+    snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+    renderChatList(list);
+  });
+}
+
+function renderChatList(list) {
+  const el = $("chatList");
+  el.innerHTML = "";
+  for (const c of list) {
+    const div = document.createElement("div");
+    const isNew = c.status === "waiting" && c.id !== currentChatId;
+    div.className = "chat-item" + (c.id === currentChatId ? " active" : "") + (isNew ? " new-msg" : "");
+    const statusText = c.userTyping
+      ? "✎ yazıyor..."
+      : (c.status === "waiting" ? "● bekliyor" : "cevaplandı");
+    div.innerHTML = `
+      <div class="chat-email">${c.userEmail}</div>
+      <div class="chat-status ${c.status}">${statusText}</div>
+    `;
+    div.onclick = () => selectChat(c.id, c.userEmail);
+    el.appendChild(div);
+  }
+}
+
+function selectChat(chatId, email) {
+  currentChatId = chatId;
+  $("currentEmail").textContent = email;
+  if (unsubMessages) unsubMessages();
+  if (unsubChatDoc) unsubChatDoc();
+
+  // kullanıcı yazıyor mu dinle
+  unsubChatDoc = onSnapshot(doc(db, "chats", chatId), (d) => {
+    if (!d.exists()) return;
+    const data = d.data();
+    if (data.userTyping) {
+      $("typingIndicator").classList.remove("hidden");
+      $("messages").scrollTop = $("messages").scrollHeight;
+    } else {
+      $("typingIndicator").classList.add("hidden");
+    }
+  });
+
+  const q = query(
+    collection(db, "chats", chatId, "messages"),
+    orderBy("createdAt")
+  );
+  unsubMessages = onSnapshot(q, (snap) => {
+    const list = [];
+    snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+    renderMessages(list);
+  });
+}
+
+function renderMessages(list) {
+  const box = $("messages");
+  box.innerHTML = "";
+  for (const m of list) {
+    const div = document.createElement("div");
+    div.className = `msg ${m.sender === "user" ? "user" : "ai"}`;
+    if (m.imageUrl) {
+      const img = document.createElement("img");
+      img.src = m.imageUrl;
+      img.className = "msg-image";
+      div.appendChild(img);
+    }
+    if (m.text) {
+      const p = document.createElement("div");
+      p.className = "msg-text";
+      p.innerHTML = renderMarkdown(m.text);
+      div.appendChild(p);
+    }
+    box.appendChild(div);
+  }
+  attachCopyButtons(box);
+  box.scrollTop = box.scrollHeight;
+}
+
+$("fileInput").onchange = (e) => {
+  pendingFile = e.target.files[0];
+  const preview = $("preview");
+  preview.innerHTML = "";
+  if (pendingFile) {
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(pendingFile);
+    img.className = "preview-img";
+    preview.appendChild(img);
+    const remove = document.createElement("button");
+    remove.textContent = "×";
+    remove.className = "preview-remove";
+    remove.onclick = () => { pendingFile = null; preview.innerHTML = ""; $("fileInput").value = ""; };
+    preview.appendChild(remove);
+  }
+};
+
+$("inputForm").onsubmit = async (e) => {
+  e.preventDefault();
+  if (!currentChatId) return;
+  const text = $("messageInput").value.trim();
+  if (!text && !pendingFile) return;
+
+  const msgRef = doc(collection(db, "chats", currentChatId, "messages"));
+  let imageUrl = null;
+  if (pendingFile) imageUrl = await uploadImage(pendingFile);
+
+  await setDoc(msgRef, {
+    sender: "evilclaude",
+    text: text || "",
+    imageUrl: imageUrl || null,
+    createdAt: serverTimestamp()
+  });
+
+  await updateDoc(doc(db, "chats", currentChatId), {
+    lastMessageAt: serverTimestamp(),
+    status: "active"
+  });
+
+  $("messageInput").value = "";
+  pendingFile = null;
+  $("preview").innerHTML = "";
+  $("fileInput").value = "";
+};
