@@ -1,6 +1,22 @@
 import { auth, db } from "./firebase.js";
 import { uploadImage } from "./upload.js";
-import { renderMarkdown, attachCopyButtons } from "./format.js";
+// format.js (marked) bilerek statik import edilmiyor: markdown tarafında
+// bir hata olursa giriş/kayıt butonları bir daha ölmesin diye tembel yükleniyor.
+let formatModule = null;
+async function loadFormat() {
+  if (!formatModule) {
+    try {
+      formatModule = await import("./format.js");
+    } catch {
+      formatModule = {
+        renderMarkdown: (text) =>
+          text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"),
+        attachCopyButtons: () => {}
+      };
+    }
+  }
+  return formatModule;
+}
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -23,10 +39,23 @@ function showAuthError(msg) {
   if (el) el.textContent = msg;
 }
 
+function setAuthBusy(busy) {
+  $("loginBtn").disabled = busy;
+  $("registerBtn").disabled = busy;
+}
+
+for (const id of ["email", "password"]) {
+  $(id).addEventListener("keydown", (e) => {
+    if (e.key === "Enter") $("loginBtn").click();
+  });
+}
+
 $("loginBtn").addEventListener("click", async () => {
   const email = $("email").value.trim();
   const pass = $("password").value;
   if (!email || !pass) return showAuthError("mail ve şifre yaz");
+  showAuthError("");
+  setAuthBusy(true);
   try {
     await signInWithEmailAndPassword(auth, email, pass);
   } catch (e) {
@@ -37,6 +66,8 @@ $("loginBtn").addEventListener("click", async () => {
         ? "email/şifre girişi firebase'de kapalı"
         : e.message
     );
+  } finally {
+    setAuthBusy(false);
   }
 });
 
@@ -45,21 +76,29 @@ $("registerBtn").addEventListener("click", async () => {
   const pass = $("password").value;
   if (!email || !pass) return showAuthError("mail ve şifre yaz");
   if (pass.length < 6) return showAuthError("şifre en az 6 karakter olmalı");
+  showAuthError("");
+  setAuthBusy(true);
   try {
     const cred = await createUserWithEmailAndPassword(auth, email, pass);
     const uid = cred.user.uid;
-    await setDoc(doc(db, "users", uid), {
-      email: cred.user.email,
-      createdAt: serverTimestamp()
-    });
-    await setDoc(doc(db, "chats", uid), {
-      userId: uid,
-      userEmail: cred.user.email,
-      status: "waiting",
-      userTyping: false,
-      lastMessageAt: serverTimestamp(),
-      createdAt: serverTimestamp()
-    });
+    // Hesap oluştu; profil/sohbet dokümanı yazılamazsa kayıt başarısız
+    // sayılmasın, kullanıcı zaten giriş yapmış durumda.
+    try {
+      await setDoc(doc(db, "users", uid), {
+        email: cred.user.email,
+        createdAt: serverTimestamp()
+      });
+      await setDoc(doc(db, "chats", uid), {
+        userId: uid,
+        userEmail: cred.user.email,
+        status: "waiting",
+        userTyping: false,
+        lastMessageAt: serverTimestamp(),
+        createdAt: serverTimestamp()
+      });
+    } catch (docError) {
+      console.error("profil/sohbet dokümanı yazılamadı", docError);
+    }
   } catch (e) {
     showAuthError(
       e.code === "auth/email-already-in-use"
@@ -70,6 +109,8 @@ $("registerBtn").addEventListener("click", async () => {
         ? "email/şifre kaydı firebase'de kapalı"
         : e.message
     );
+  } finally {
+    setAuthBusy(false);
   }
 });
 
@@ -173,10 +214,13 @@ function loadMessages() {
     } else {
       $("wakingIndicator").classList.add("hidden");
     }
+  }, (error) => {
+    console.error("mesajlar yüklenemedi", error);
   });
 }
 
 async function renderMessages(list) {
+  const { renderMarkdown, attachCopyButtons } = await loadFormat();
   const box = $("messages");
   box.innerHTML = "";
   for (const m of list) {

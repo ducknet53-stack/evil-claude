@@ -1,6 +1,21 @@
 import { auth, db } from "./firebase.js";
 import { uploadImage } from "./upload.js";
-import { renderMarkdown, attachCopyButtons } from "./format.js";
+// format.js (marked) tembel yükleniyor: markdown hatası admin girişini öldürmesin.
+let formatModule = null;
+async function loadFormat() {
+  if (!formatModule) {
+    try {
+      formatModule = await import("./format.js");
+    } catch {
+      formatModule = {
+        renderMarkdown: (text) =>
+          text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"),
+        attachCopyButtons: () => {}
+      };
+    }
+  }
+  return formatModule;
+}
 import {
   signInWithEmailAndPassword,
   onAuthStateChanged,
@@ -109,6 +124,7 @@ function selectChat(chatId, email) {
 }
 
 async function renderMessages(list) {
+  const { renderMarkdown, attachCopyButtons } = await loadFormat();
   const box = $("messages");
   box.innerHTML = "";
   for (const m of list) {

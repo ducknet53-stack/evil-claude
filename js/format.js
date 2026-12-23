@@ -1,16 +1,14 @@
 import { marked } from "https://cdn.jsdelivr.net/npm/marked@12.0.0/lib/marked.esm.js";
 
+// *metin* de **metin** gibi kalın görünsün.
+// Not: marked'in tokenizer'ında "em" diye bir metot yok; eskiden
+// tokenizer.em tanımlamak marked.use() içinde hata fırlatıyordu,
+// bu da format.js'yi import eden app.js/admin.js modüllerinin
+// hiç çalışmamasına (giriş/kayıt butonlarının ölü olmasına) yol açıyordu.
 marked.use({
-  tokenizer: {
-    del() {
-      const rule = /\*\*([^*]+)\*\*/;
-      const match = rule.exec(this.src);
-      if (match) return { type: "strong", raw: match[0], text: match[1] };
-    },
-    em() {
-      const rule = /\*([^*]+)\*/;
-      const match = rule.exec(this.src);
-      if (match) return { type: "strong", raw: match[0], text: match[1] };
+  renderer: {
+    em(text) {
+      return `<strong>${text}</strong>`;
     }
   }
 });
