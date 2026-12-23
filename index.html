@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Claude</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="authScreen" class="screen">
+    <div class="auth-box">
+      <img src="https://i.imgur.com/fokpTZI.png" class="brand-profile" alt="Claude" />
+      <h1>Claude</h1>
+      <input id="email" type="email" placeholder="mail" autocomplete="email" />
+      <input id="password" type="password" placeholder="şifre" autocomplete="current-password" />
+      <button id="loginBtn">giriş yap</button>
+      <button id="registerBtn" class="secondary">kayıt ol</button>
+      <p id="authError" class="error"></p>
+    </div>
+  </div>
+
+  <div id="appScreen" class="screen hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-title">Claude</div>
+        <button id="closeSidebar" class="icon-btn dark">✕</button>
+      </div>
+
+      <div class="promo-card">
+        <div class="promo-badge">Yeni</div>
+        <div class="promo-text">Projeler, Code ve Yapıtlar artık sekme çubuğunda.</div>
+        <div class="promo-icons">
+          <span>💬</span><span>📚</span><span>‹›</span><span>❐</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section-title">
+        <span>Son kullanılanlar</span>
+        <span class="sort-icon">≡</span>
+      </div>
+
+      <div id="chatList" class="chat-list"></div>
+
+      <div class="sidebar-bottom">
+        <button class="icon-btn dark" onclick="location.href='/admin.html'">⚙</button>
+        <button id="newChatBtn" class="icon-btn light">✎</button>
+      </div>
+    </aside>
+
+    <div id="sidebarOverlay" class="overlay hidden"></div>
+
+    <main class="main">
+      <header class="top-bar">
+        <div class="top-left">
+          <button id="openSidebar" class="icon-btn dark">☰</button>
+        </div>
+        <div class="top-right">
+          <button class="icon-btn dark">🔍</button>
+          <button class="icon-btn dark">👻</button>
+        </div>
+      </header>
+
+      <section id="welcome" class="welcome">
+        <img src="https://i.imgur.com/fokpTZI.png" class="claude-profile" alt="Claude" />
+        <h1 id="greeting">Mutlu yıllar</h1>
+        <div class="plan-pill">Free planı · Yükselt</div>
+      </section>
+
+      <section id="messages" class="messages hidden"></section>
+
+      <div id="wakingIndicator" class="waking hidden">
+        <span class="pulse"></span> Evil Claude uyandırılıyor...
+      </div>
+
+      <form id="inputForm" class="input-bar">
+        <label for="fileInput" class="icon-btn dark attach">＋</label>
+        <input id="fileInput" type="file" accept="image/*" hidden />
+        <div id="preview" class="preview"></div>
+        <input id="messageInput" type="text" placeholder="Claude'a sorun" autocomplete="off" />
+        <button type="button" class="icon-btn dark mic">🎙</button>
+        <button type="submit" class="icon-btn light voice">▮▮</button>
+      </form>
+
+      <nav class="bottom-tabs">
+        <button class="tab active">💬</button>
+        <button class="tab">📚</button>
+        <button class="tab">‹›</button>
+        <button class="tab">❐</button>
+      </nav>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
