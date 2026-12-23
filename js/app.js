@@ -12,22 +12,41 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
-let currentUser = null;
 let currentChatId = null;
 let pendingFile = null;
 let unsubscribeMessages = null;
 let typingTimeout = null;
 let isTyping = false;
 
-$("loginBtn").onclick = async () => {
-  try {
-    await signInWithEmailAndPassword(auth, $("email").value, $("password").value);
-  } catch (e) { $("authError").textContent = e.message; }
-};
+function showAuthError(msg) {
+  const el = $("authError");
+  if (el) el.textContent = msg;
+}
 
-$("registerBtn").onclick = async () => {
+$("loginBtn").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  const pass = $("password").value;
+  if (!email || !pass) return showAuthError("mail ve şifre yaz");
   try {
-    const cred = await createUserWithEmailAndPassword(auth, $("email").value, $("password").value);
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch (e) {
+    showAuthError(
+      e.code === "auth/invalid-credential" || e.code === "auth/wrong-password"
+        ? "mail veya şifre yanlış"
+        : e.code === "auth/operation-not-allowed"
+        ? "email/şifre girişi firebase'de kapalı"
+        : e.message
+    );
+  }
+});
+
+$("registerBtn").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  const pass = $("password").value;
+  if (!email || !pass) return showAuthError("mail ve şifre yaz");
+  if (pass.length < 6) return showAuthError("şifre en az 6 karakter olmalı");
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
     const uid = cred.user.uid;
     await setDoc(doc(db, "users", uid), {
       email: cred.user.email,
@@ -41,12 +60,21 @@ $("registerBtn").onclick = async () => {
       lastMessageAt: serverTimestamp(),
       createdAt: serverTimestamp()
     });
-  } catch (e) { $("authError").textContent = e.message; }
-};
+  } catch (e) {
+    showAuthError(
+      e.code === "auth/email-already-in-use"
+        ? "bu mail zaten kayıtlı"
+        : e.code === "auth/invalid-email"
+        ? "mail geçersiz"
+        : e.code === "auth/operation-not-allowed"
+        ? "email/şifre kaydı firebase'de kapalı"
+        : e.message
+    );
+  }
+});
 
 onAuthStateChanged(auth, (user) => {
   if (user) {
-    currentUser = user;
     currentChatId = user.uid;
     $("authScreen").classList.add("hidden");
     $("appScreen").classList.remove("hidden");
@@ -64,27 +92,27 @@ function setGreeting(email) {
   $("greeting").textContent = `Mutlu yıllar, ${name}`;
 }
 
-$("openSidebar").onclick = () => {
+$("openSidebar")?.addEventListener("click", () => {
   $("sidebar").classList.add("open");
   $("sidebarOverlay").classList.remove("hidden");
-};
-$("closeSidebar").onclick = () => {
+});
+$("closeSidebar")?.addEventListener("click", () => {
   $("sidebar").classList.remove("open");
   $("sidebarOverlay").classList.add("hidden");
-};
-$("sidebarOverlay").onclick = () => {
+});
+$("sidebarOverlay")?.addEventListener("click", () => {
   $("sidebar").classList.remove("open");
   $("sidebarOverlay").classList.add("hidden");
-};
-$("newChatBtn").onclick = () => {
+});
+$("newChatBtn")?.addEventListener("click", () => {
   $("sidebar").classList.remove("open");
   $("sidebarOverlay").classList.add("hidden");
   $("messages").classList.add("hidden");
   $("welcome").classList.remove("hidden");
   $("wakingIndicator").classList.add("hidden");
-};
+});
 
-$("fileInput").onchange = (e) => {
+$("fileInput")?.addEventListener("change", (e) => {
   pendingFile = e.target.files[0];
   const preview = $("preview");
   preview.innerHTML = "";
@@ -96,13 +124,16 @@ $("fileInput").onchange = (e) => {
     const remove = document.createElement("button");
     remove.textContent = "×";
     remove.className = "preview-remove";
-    remove.onclick = () => { pendingFile = null; preview.innerHTML = ""; $("fileInput").value = ""; };
+    remove.onclick = () => {
+      pendingFile = null;
+      preview.innerHTML = "";
+      $("fileInput").value = "";
+    };
     preview.appendChild(remove);
   }
-};
+});
 
-// KULLANICI YAZARKEN → admin görsün diye firestore'a işaret koy
-$("messageInput").oninput = () => {
+$("messageInput")?.addEventListener("input", () => {
   if (!currentChatId) return;
   const hasText = $("messageInput").value.length > 0;
   if (hasText && !isTyping) {
@@ -116,17 +147,17 @@ $("messageInput").oninput = () => {
       updateDoc(doc(db, "chats", currentChatId), { userTyping: false }).catch(() => {});
     }
   }, 2000);
-};
+});
 
 function loadMessages() {
   const q = query(
     collection(db, "chats", currentChatId, "messages"),
     orderBy("createdAt")
   );
-  unsubscribeMessages = onSnapshot(q, (snap) => {
+  unsubscribeMessages = onSnapshot(q, async (snap) => {
     const list = [];
     snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-    renderMessages(list);
+    await renderMessages(list);
 
     if (list.length === 0) {
       $("welcome").classList.remove("hidden");
@@ -145,7 +176,7 @@ function loadMessages() {
   });
 }
 
-function renderMessages(list) {
+async function renderMessages(list) {
   const box = $("messages");
   box.innerHTML = "";
   for (const m of list) {
@@ -160,7 +191,7 @@ function renderMessages(list) {
     if (m.text) {
       const p = document.createElement("div");
       p.className = "msg-text";
-      p.innerHTML = renderMarkdown(m.text);
+      p.innerHTML = await renderMarkdown(m.text);
       div.appendChild(p);
     }
     box.appendChild(div);
@@ -169,7 +200,7 @@ function renderMessages(list) {
   box.scrollTop = box.scrollHeight;
 }
 
-$("inputForm").onsubmit = async (e) => {
+$("inputForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = $("messageInput").value.trim();
   if (!text && !pendingFile) return;
@@ -196,4 +227,4 @@ $("inputForm").onsubmit = async (e) => {
   pendingFile = null;
   $("preview").innerHTML = "";
   $("fileInput").value = "";
-};
+});
