@@ -9,6 +9,7 @@ body {
 }
 
 .hidden { display: none !important; }
+.loading-screen { align-items: center; justify-content: center; color: #888; }
 .screen { height: 100dvh; width: 100%; display: flex; }
 
 /* AUTH */

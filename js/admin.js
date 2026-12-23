@@ -80,6 +80,7 @@ function showPanelError(msg) {
 }
 
 onAuthStateChanged(auth, (user) => {
+  $("loadingScreen")?.classList.add("hidden");
   if (user && user.email === ADMIN_EMAIL) {
     $("authScreen").classList.add("hidden");
     $("adminScreen").classList.remove("hidden");

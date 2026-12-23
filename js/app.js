@@ -132,6 +132,7 @@ $("registerBtn").addEventListener("click", async () => {
 });
 
 onAuthStateChanged(auth, (user) => {
+  $("loadingScreen")?.classList.add("hidden");
   if (user) {
     currentChatId = user.uid;
     $("authScreen").classList.add("hidden");
