@@ -330,3 +330,13 @@ body {
 }
 .icon-top-btn.on { color: #d97757; border-color: #d97757; }
 .icon-top-btn.on .push-dot { background: #22c55e; }
+
+.limit-card {
+  display: flex; align-items: center; gap: 0.9rem;
+  max-width: 820px; margin: 0 auto 1rem; padding: 1rem 1.1rem;
+  background: #262624; border: 1px solid #d97757; border-radius: 18px;
+}
+.limit-card[hidden] { display: none; }
+.limit-card-logo { width: 44px; height: 44px; border-radius: 50%; flex: none; }
+.limit-card-title { margin: 0; font-size: 1.05rem; font-weight: 600; color: #f0ede8; }
+.limit-card-sub { margin: 0.25rem 0 0; font-size: 0.9rem; color: #b8b5ae; }

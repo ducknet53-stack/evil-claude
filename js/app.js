@@ -186,14 +186,17 @@ function updateLimitUI() {
   const el = $("limitInfo");
   if (!el) return;
   if (left <= 0) {
-    el.textContent = "Günlük mesaj limitin doldu. Yarın tekrar gel 😴";
-    el.classList.add("full");
+    el.textContent = "";
+    el.classList.remove("full");
     $("messageInput").disabled = true;
-    $("messageInput").placeholder = "limit doldu";
+    $("inputForm").hidden = true;
+    $("limitCard").hidden = false;
   } else {
     el.textContent = `bugün kalan mesaj: ${left}/${DAILY_LIMIT}`;
     el.classList.remove("full");
     $("messageInput").disabled = false;
+    $("inputForm").hidden = false;
+    $("limitCard").hidden = true;
     $("messageInput").placeholder = "Evil Claude'a yaz";
   }
 }
