@@ -157,7 +157,7 @@ body {
   display: flex; align-items: center; gap: 0.4rem;
   position: relative;
 }
-.input-bar input[type="text"] {
+.input-bar input[type="text"], .input-bar textarea {
   flex: 1; background: transparent; border: none; outline: none;
   color: #e8e6e3; font-size: 0.95rem; padding: 0.4rem;
 }
@@ -228,7 +228,7 @@ body {
 
 @media (max-width: 720px) {
   .input-bar { width: calc(100% - 1.2rem); }
-  .input-bar input[type="text"] { font-size: 16px; }
+  .input-bar input[type="text"], .input-bar textarea { font-size: 16px; }
   .msg { max-width: 92%; }
   .welcome h1 { font-size: 1.35rem; }
 }
@@ -283,3 +283,6 @@ body {
 
 /* Görsel/GIF boyutu sabit üst sınır, boş alan bırakmaz */
 .msg-image { width: auto; height: auto; max-width: min(320px, 70vw); max-height: 320px; display: block; }
+
+.input-bar textarea { resize: none; max-height: 140px; overflow-y: auto; font-family: inherit; line-height: 1.4; }
+.input-bar { align-items: flex-end; }

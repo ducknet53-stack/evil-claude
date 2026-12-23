@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Admin — Evil Claude</title>
-  <link rel="stylesheet" href="css/style.css?v=20261223-2" />
+  <link rel="stylesheet" href="css/style.css?v=20261223-3" />
   <style>
     .admin-layout { display: flex; width: 100%; height: 100dvh; }
     .admin-sidebar {
@@ -113,13 +113,13 @@
           <label for="fileInput" class="icon-btn dark attach" aria-label="görsel ekle">＋</label>
           <input id="fileInput" type="file" accept="image/*" hidden />
           <div id="preview" class="preview"></div>
-          <input id="messageInput" type="text" placeholder="cevabını yaz..." autocomplete="off" />
+          <textarea id="messageInput" rows="1" placeholder="cevabını yaz..." autocomplete="off"></textarea>
           <button id="sendBtn" type="submit" class="icon-btn light">gönder</button>
         </form>
       </main>
     </div>
   </div>
 
-  <script type="module" src="js/admin.js?v=20261223-2"></script>
+  <script type="module" src="js/admin.js?v=20261223-3"></script>
 </body>
 </html>

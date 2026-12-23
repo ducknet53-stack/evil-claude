@@ -406,7 +406,23 @@ $("inputForm").addEventListener("submit", async (e) => {
 
   isTyping = false;
   $("messageInput").value = "";
+    autoGrow();
   pendingFile = null;
   $("preview").innerHTML = "";
   $("fileInput").value = "";
+});
+
+// Çok satırlı yazı: otomatik büyür, Enter gönderir (telefonda Enter alt satır, gönder butonu gönderir)
+const messageBox = $("messageInput");
+function autoGrow() {
+  messageBox.style.height = "auto";
+  messageBox.style.height = Math.min(messageBox.scrollHeight, 140) + "px";
+}
+messageBox?.addEventListener("input", autoGrow);
+messageBox?.addEventListener("keydown", (e) => {
+  const isTouch = window.matchMedia("(pointer: coarse)").matches;
+  if (e.key === "Enter" && !e.shiftKey && !isTouch) {
+    e.preventDefault();
+    $("inputForm").requestSubmit();
+  }
 });
