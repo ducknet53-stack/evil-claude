@@ -270,3 +270,8 @@ body {
 /* MESAJ ETİKETİ (kim yazdı) */
 .msg-label { font-size: 0.7rem; color: #888; padding: 0 0.4rem; }
 .msg.ai .msg-label { color: #d97757; }
+
+/* Evil Claude mesajının yanında logo */
+.msg.ai { flex-direction: row; align-items: flex-start; gap: 0.5rem; max-width: 92%; }
+.msg-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; margin-top: 0.15rem; }
+.msg-content { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; min-width: 0; }

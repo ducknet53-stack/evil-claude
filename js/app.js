@@ -341,18 +341,28 @@ async function renderMessages(list) {
   for (const m of list) {
     const div = document.createElement("div");
     div.className = `msg ${m.sender === "user" ? "user" : "ai"}`;
+    const content = document.createElement("div");
+    content.className = "msg-content";
+    if (m.sender !== "user") {
+      const avatar = document.createElement("img");
+      avatar.src = "https://i.imgur.com/fokpTZI.png";
+      avatar.alt = "Evil Claude";
+      avatar.className = "msg-avatar";
+      div.appendChild(avatar);
+    }
     if (m.imageUrl) {
       const img = document.createElement("img");
       img.src = m.imageUrl;
       img.className = "msg-image";
-      div.appendChild(img);
+      content.appendChild(img);
     }
     if (m.text) {
       const p = document.createElement("div");
       p.className = "msg-text";
       p.innerHTML = await renderMarkdown(m.text);
-      div.appendChild(p);
+      content.appendChild(p);
     }
+    div.appendChild(content);
     box.appendChild(div);
   }
   attachCopyButtons(box);
