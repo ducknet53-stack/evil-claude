@@ -363,3 +363,5 @@ body {
   40% { opacity: 1; }
   100% { opacity: 0; transform: translateY(-6px); }
 }
+
+.sleepy-img { width: 84px; height: 84px; border-radius: 16px; flex: none; animation: sleepy-breathe 3s ease-in-out infinite; }
