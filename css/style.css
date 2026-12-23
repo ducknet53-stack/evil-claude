@@ -340,3 +340,5 @@ body {
 .limit-card-logo { width: 44px; height: 44px; border-radius: 50%; flex: none; }
 .limit-card-title { margin: 0; font-size: 1.05rem; font-weight: 600; color: #f0ede8; }
 .limit-card-sub { margin: 0.25rem 0 0; font-size: 0.9rem; color: #b8b5ae; }
+
+.input-bar[hidden] { display: none !important; }
