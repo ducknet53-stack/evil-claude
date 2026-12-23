@@ -36,6 +36,7 @@ let unsubChatDoc = null;
 let allChats = [];
 let currentEmail = "";
 let currentUserId = "";
+let unsubUserDoc = null;
 let adminTypingTimeout = null;
 let isAdminTyping = false;
 
@@ -183,6 +184,7 @@ function selectChat(chatId, email, title, userId) {
   currentChatId = chatId;
   currentEmail = email || "";
   currentUserId = userId || "";
+  watchUserLimit(userId || chatId);
   $("currentEmail").textContent = email;
   $("currentTitle").textContent = title || "";
   $("adminError").textContent = "";
@@ -370,3 +372,17 @@ $("resetLimitBtn")?.addEventListener("click", async () => {
     $("adminError").textContent = "limit sıfırlanamadı";
   }
 });
+
+// Seçili kullanıcının kalan hakkını göster
+function watchUserLimit(uid) {
+  if (unsubUserDoc) unsubUserDoc();
+  const el = $("userLimitInfo");
+  if (el) el.textContent = "";
+  unsubUserDoc = onSnapshot(doc(db, "users", uid), (d) => {
+    const data = d.exists() ? d.data() : {};
+    const now = new Date();
+    const today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    const used = data.msgDate === today ? (data.msgCount || 0) : 0;
+    if (el) el.textContent = `kullanıcının kalan hakkı: ${Math.max(0, 20 - used)}/20`;
+  }, () => {});
+}
