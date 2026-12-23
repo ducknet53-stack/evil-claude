@@ -365,3 +365,6 @@ body {
 }
 
 .sleepy-img { width: 84px; height: 84px; border-radius: 16px; flex: none; animation: sleepy-breathe 3s ease-in-out infinite; }
+
+.sidebar-head { display:flex; align-items:center; justify-content:space-between; gap:.6rem; margin-bottom:1rem; }
+.sidebar-head h2 { margin:0 !important; }
