@@ -524,5 +524,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 $("pushBtn")?.addEventListener("click", async () => {
-  $("pushBtn").textContent = await enablePush().catch(() => "bildirim açılamadı");
+  const r = await enablePush().catch(() => "hata");
+  $("pushBtn").textContent = r.includes("✅") ? "🔔✅" : "🔔⚠️";
+  $("pushBtn").title = r;
 });

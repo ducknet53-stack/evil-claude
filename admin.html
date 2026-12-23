@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Admin — Evil Claude</title>
-  <link rel="stylesheet" href="css/style.css?v=20261223-16" />
+  <link rel="stylesheet" href="css/style.css?v=20261223-17" />
   <style>
     .admin-layout { display: flex; width: 100%; height: 100dvh; }
     .admin-sidebar {
@@ -94,17 +94,17 @@
       </aside>
       <main class="admin-main">
         <header class="admin-header">
-          <button id="backBtn" class="back-btn">← sohbetler</button>
+          <button id="backBtn" class="back-btn" title="sohbetler">←</button>
           <div class="header-texts">
             <div id="currentEmail">bir sohbet seç</div>
             <div id="currentTitle"></div>
           </div>
-          <button id="pushBtn" class="logout-btn">🔔 bildirimleri aç</button>
+          <button id="pushBtn" class="logout-btn" title="bildirimleri aç">🔔</button>
           <button id="logoutBtn" class="logout-btn">çıkış</button>
         </header>
         <div class="limit-bar">
           <span id="userLimitInfo" class="user-limit-info"></span>
-          <button id="resetLimitBtn" class="logout-btn">bu kullanıcının limitini sıfırla</button>
+          <button id="resetLimitBtn" class="logout-btn">limiti sıfırla</button>
         </div>
         <section id="messages" class="messages">
           <p class="empty-state">Soldan bir sohbet seç, cevabını buradan yaz.</p>
@@ -127,6 +127,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/admin.js?v=20261223-16"></script>
+  <script type="module" src="js/admin.js?v=20261223-17"></script>
 </body>
 </html>

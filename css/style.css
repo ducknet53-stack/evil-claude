@@ -69,7 +69,9 @@ body {
   padding: 0.8rem 1rem; display: flex; justify-content: space-between;
   align-items: center;
 }
-.top-title { font-family: Georgia, serif; font-size: 1.15rem; }
+.top-title { font-family: Georgia, serif; font-size: 1.15rem; white-space: nowrap; }
+.top-bar { gap: 0.4rem; }
+.top-actions { display: flex; gap: 0.4rem; }
 .logout-btn {
   padding: 0.5rem 0.9rem; border-radius: 20px;
   border: 1px solid #2a2a28; background: #262624; color: #e8e6e3;

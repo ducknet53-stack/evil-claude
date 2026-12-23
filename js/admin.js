@@ -397,7 +397,7 @@ function watchUserLimit(uid) {
     const today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
     const used = data.msgDate === today ? (data.msgCount || 0) : 0;
     if (el) el.textContent = `kullanıcının kalan hakkı: ${Math.max(0, 20 - used)}/20`;
-  }, () => {});
+  }, () => { if (el) el.textContent = "kalan hak okunamadı (kurallar?)"; });
 }
 
 // Bildirim: ses + titreşim + sekme başlığı (sayfa açıkken)
@@ -430,5 +430,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 $("pushBtn")?.addEventListener("click", async () => {
-  $("pushBtn").textContent = await enablePush().catch(() => "bildirim açılamadı");
+  const r = await enablePush().catch(() => "hata");
+  $("pushBtn").textContent = r.includes("✅") ? "🔔✅" : "🔔⚠️";
+  $("pushBtn").title = r;
 });
