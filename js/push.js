@@ -12,6 +12,7 @@ export async function enablePush() {
   const perm = await Notification.requestPermission();
   if (perm !== "granted") return "bildirim izni verilmedi";
   const reg = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+  await reg.update().catch(() => {});
   const messaging = getMessaging(app);
   const token = await getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
   if (!token) return "token alınamadı";
