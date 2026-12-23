@@ -342,3 +342,24 @@ body {
 .limit-card-sub { margin: 0.25rem 0 0; font-size: 0.9rem; color: #b8b5ae; }
 
 .input-bar[hidden] { display: none !important; }
+
+.maintenance-card { border-color: #4a4a45; }
+.sleepy-logo { position: relative; width: 52px; height: 52px; flex: none; }
+.sleepy-logo img {
+  width: 52px; height: 52px; border-radius: 50%;
+  transform: rotate(-14deg); filter: saturate(.55) brightness(.85);
+  animation: sleepy-breathe 3s ease-in-out infinite;
+}
+@keyframes sleepy-breathe {
+  0%, 100% { transform: rotate(-14deg) translateY(0); }
+  50% { transform: rotate(-14deg) translateY(2px); }
+}
+.zzz { position: absolute; color: #b8b5ae; font-weight: 700; opacity: 0; animation: zzz-float 3s ease-in-out infinite; }
+.zzz.z1 { top: -4px; right: -2px; font-size: 13px; }
+.zzz.z2 { top: -12px; right: -10px; font-size: 17px; animation-delay: 1s; }
+.zzz.z3 { top: -22px; right: -18px; font-size: 22px; animation-delay: 2s; }
+@keyframes zzz-float {
+  0% { opacity: 0; transform: translateY(4px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}

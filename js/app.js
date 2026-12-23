@@ -43,6 +43,7 @@ let unsubscribeChats = null;
 let unsubscribeChatDoc = null;
 let unsubscribeUserDoc = null;
 const DAILY_LIMIT = 20;
+let maintenanceOn = false;
 let todayCount = 0;
 let typingTimeout = null;
 let isTyping = false;
@@ -190,12 +191,12 @@ function updateLimitUI() {
     el.classList.remove("full");
     $("messageInput").disabled = true;
     $("inputForm").hidden = true;
-    $("limitCard").hidden = false;
+    $("limitCard").hidden = maintenanceOn;
   } else {
     el.textContent = `bugün kalan mesaj: ${left}/${DAILY_LIMIT}`;
     el.classList.remove("full");
     $("messageInput").disabled = false;
-    $("inputForm").hidden = false;
+    $("inputForm").hidden = maintenanceOn;
     $("limitCard").hidden = true;
     $("messageInput").placeholder = "Evil Claude'a yaz";
   }
@@ -531,3 +532,11 @@ $("pushBtn")?.addEventListener("click", async () => {
   $("pushBtn").classList.toggle("on", r.includes("✅"));
   $("pushBtn").title = r;
 });
+
+// Bakım modu: config/site dokümanını dinle
+onSnapshot(doc(db, "config", "site"), (snap) => {
+  maintenanceOn = !!(snap.exists() && snap.data().maintenance);
+  const card = $("maintenanceCard");
+  if (card) card.hidden = !maintenanceOn;
+  updateLimitUI();
+}, () => {});

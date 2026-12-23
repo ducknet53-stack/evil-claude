@@ -434,3 +434,19 @@ $("pushBtn")?.addEventListener("click", async () => {
   $("pushBtn").classList.toggle("on", r.includes("✅"));
   $("pushBtn").title = r;
 });
+
+// Bakım modu aç/kapat
+let maintenanceOn = false;
+onSnapshot(doc(db, "config", "site"), (snap) => {
+  maintenanceOn = !!(snap.exists() && snap.data().maintenance);
+  const b = $("maintenanceBtn");
+  if (b) b.textContent = maintenanceOn ? "🌙 bakım: AÇIK" : "🌙 bakım: kapalı";
+}, () => {});
+$("maintenanceBtn")?.addEventListener("click", async () => {
+  try {
+    await setDoc(doc(db, "config", "site"), { maintenance: !maintenanceOn }, { merge: true });
+  } catch (e) {
+    const el = $("adminError");
+    if (el) el.textContent = "bakım modu değiştirilemedi (Firestore kurallarını güncelle)";
+  }
+});
