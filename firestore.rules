@@ -1,0 +1,28 @@
+rules_version = '2';
+
+// Firebase Console > Firestore Database > Rules sekmesine yapıştırıp Publish et.
+// Admin panelin sohbet listesini görebilmesi için admin mailine izin şart;
+// bu kurallar yayınlanmadan panel boş/izin hatası gösterir.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'liveinbox1@outlook.com';
+    }
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid) || isAdmin();
+    }
+
+    match /chats/{uid} {
+      allow read, write: if isOwner(uid) || isAdmin();
+
+      match /messages/{messageId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+    }
+  }
+}

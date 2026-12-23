@@ -3,26 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Claude</title>
+  <title>Evil Claude</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div id="authScreen" class="screen">
     <div class="auth-box">
-      <img src="https://i.imgur.com/fokpTZI.png" class="brand-profile" alt="Claude" />
-      <h1>Claude</h1>
+      <img src="https://i.imgur.com/fokpTZI.png" class="brand-profile" alt="Evil Claude" />
+      <h1>Evil Claude</h1>
+      <p class="auth-note">Parodi / rol yapma sohbeti. Gerçek Claude veya yapay zekâ değildir; cevapları bir insan (admin) verir.</p>
       <input id="email" type="email" placeholder="mail" autocomplete="email" />
       <input id="password" type="password" placeholder="şifre" autocomplete="current-password" />
+      <label class="terms-check">
+        <input id="termsCheck" type="checkbox" />
+        <span>Evil Claude'un gerçek Claude/yapay zekâ olmadığını, cevapları bir insanın verdiğini ve mesajlarımı adminin görebileceğini anladım; <a href="#" id="termsLink">Güvenlik Kuralları ve Hizmet Şartları</a>'nı kabul ediyorum. (Kayıt için zorunlu)</span>
+      </label>
       <button id="loginBtn">giriş yap</button>
       <button id="registerBtn" class="secondary">kayıt ol</button>
       <p id="authError" class="error"></p>
     </div>
   </div>
 
+  <div id="termsModal" class="modal hidden">
+    <div class="modal-box">
+      <h2>Güvenlik Kuralları ve Hizmet Şartları</h2>
+      <div class="modal-text">
+        <p><strong>1. Bu bir parodidir.</strong> Evil Claude, Anthropic veya Claude değildir ve gerçek bir yapay zekâ değildir. Cevapları, Evil Claude karakterine bürünen bir insan (admin) canlı olarak yazar.</p>
+        <p><strong>2. Mesajların görülebilir.</strong> Yazdığın mesajlar, gönderdiğin görseller ve kayıt mailin admin tarafından görülebilir ve sohbetin sürmesi için saklanır.</p>
+        <p><strong>3. Hassas bilgi yazma.</strong> Şifre, kimlik bilgisi, kart bilgisi, ev adresi gibi özel bilgilerini sohbete yazma. Kayıt olurken başka sitelerde kullandığın şifreyi kullanma.</p>
+        <p><strong>4. Davranış kuralları.</strong> Hakaret, tehdit, taciz ve yasa dışı içerik yasaktır; hesabın kapatılabilir.</p>
+        <p><strong>5. Kabul zorunludur.</strong> Bu şartları kabul etmeden kayıt olunamaz. Kabul etmezsen kayıt olma.</p>
+      </div>
+      <button id="termsClose">anladım, kapat</button>
+    </div>
+  </div>
+
   <div id="appScreen" class="screen hidden">
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-top">
-        <div class="sidebar-title">Claude</div>
+        <div class="sidebar-title">Evil Claude</div>
         <button id="closeSidebar" class="icon-btn dark">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
@@ -76,9 +95,9 @@
       </header>
 
       <section id="welcome" class="welcome">
-        <img src="https://i.imgur.com/fokpTZI.png" class="claude-profile" alt="Claude" />
+        <img src="https://i.imgur.com/fokpTZI.png" class="claude-profile" alt="Evil Claude" />
         <h1 id="greeting">Mutlu yıllar</h1>
-        <div class="plan-pill">Free planı · Yükselt</div>
+        <div class="plan-pill">Parodi sohbet · cevapları admin verir</div>
       </section>
 
       <section id="messages" class="messages hidden"></section>
@@ -93,7 +112,7 @@
         </label>
         <input id="fileInput" type="file" accept="image/*" hidden />
         <div id="preview" class="preview"></div>
-        <input id="messageInput" type="text" placeholder="Claude'a sorun" autocomplete="off" />
+        <input id="messageInput" type="text" placeholder="Evil Claude'a yaz" autocomplete="off" />
         <button type="button" class="icon-btn dark mic">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
         </button>

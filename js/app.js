@@ -50,6 +50,17 @@ for (const id of ["email", "password"]) {
   });
 }
 
+$("termsLink")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  $("termsModal").classList.remove("hidden");
+});
+$("termsClose")?.addEventListener("click", () => {
+  $("termsModal").classList.add("hidden");
+});
+$("termsModal")?.addEventListener("click", (e) => {
+  if (e.target === $("termsModal")) $("termsModal").classList.add("hidden");
+});
+
 $("loginBtn").addEventListener("click", async () => {
   const email = $("email").value.trim();
   const pass = $("password").value;
@@ -76,6 +87,9 @@ $("registerBtn").addEventListener("click", async () => {
   const pass = $("password").value;
   if (!email || !pass) return showAuthError("mail ve şifre yaz");
   if (pass.length < 6) return showAuthError("şifre en az 6 karakter olmalı");
+  if (!$("termsCheck").checked) {
+    return showAuthError("kayıt için Güvenlik Kuralları ve Hizmet Şartları'nı kabul etmelisin");
+  }
   showAuthError("");
   setAuthBusy(true);
   try {
@@ -86,6 +100,8 @@ $("registerBtn").addEventListener("click", async () => {
     try {
       await setDoc(doc(db, "users", uid), {
         email: cred.user.email,
+        termsAcceptedAt: serverTimestamp(),
+        termsVersion: "2026-12-23",
         createdAt: serverTimestamp()
       });
       await setDoc(doc(db, "chats", uid), {
@@ -260,11 +276,11 @@ $("inputForm").addEventListener("submit", async (e) => {
     createdAt: serverTimestamp()
   });
 
-  await updateDoc(doc(db, "chats", currentChatId), {
+  await setDoc(doc(db, "chats", currentChatId), {
     lastMessageAt: serverTimestamp(),
     status: "waiting",
     userTyping: false
-  });
+  }, { merge: true });
 
   isTyping = false;
   $("messageInput").value = "";

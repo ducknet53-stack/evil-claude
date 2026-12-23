@@ -50,6 +50,21 @@ $("loginBtn").addEventListener("click", async () => {
 
 $("logoutBtn").addEventListener("click", () => signOut(auth));
 
+for (const id of ["email", "password"]) {
+  $(id).addEventListener("keydown", (e) => {
+    if (e.key === "Enter") $("loginBtn").click();
+  });
+}
+
+function showPanelError(msg) {
+  const el = $("chatList");
+  el.innerHTML = "";
+  const div = document.createElement("div");
+  div.className = "chat-item";
+  div.textContent = msg;
+  el.appendChild(div);
+}
+
 onAuthStateChanged(auth, (user) => {
   if (user && user.email === ADMIN_EMAIL) {
     $("authScreen").classList.add("hidden");
@@ -68,11 +83,25 @@ onAuthStateChanged(auth, (user) => {
 });
 
 function loadChats() {
-  const q = query(collection(db, "chats"), orderBy("lastMessageAt", "desc"));
-  unsubChats = onSnapshot(q, (snap) => {
+  // orderBy kullanılmıyor: lastMessageAt alanı olmayan sohbetler listeden düşerdi.
+  // Sıralama istemcide yapılıyor.
+  unsubChats = onSnapshot(collection(db, "chats"), (snap) => {
     const list = [];
     snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+    list.sort((a, b) =>
+      (b.lastMessageAt?.toMillis?.() || 0) - (a.lastMessageAt?.toMillis?.() || 0));
+    if (list.length === 0) {
+      showPanelError("henüz sohbet yok");
+      return;
+    }
     renderChatList(list);
+  }, (error) => {
+    console.error("sohbetler yüklenemedi", error);
+    showPanelError(
+      error.code === "permission-denied"
+        ? "Firestore izni yok: kurallarda admin mailine chats okuma izni verilmeli (repo'daki firestore.rules dosyasına bak)"
+        : "sohbetler yüklenemedi: " + error.message
+    );
   });
 }
 
@@ -86,10 +115,13 @@ function renderChatList(list) {
     const statusText = c.userTyping
       ? "✎ yazıyor..."
       : (c.status === "waiting" ? "● bekliyor" : "cevaplandı");
-    div.innerHTML = `
-      <div class="chat-email">${c.userEmail}</div>
-      <div class="chat-status ${c.status}">${statusText}</div>
-    `;
+    const emailDiv = document.createElement("div");
+    emailDiv.className = "chat-email";
+    emailDiv.textContent = c.userEmail || c.id;
+    const statusDiv = document.createElement("div");
+    statusDiv.className = "chat-status " + (c.status || "");
+    statusDiv.textContent = statusText;
+    div.append(emailDiv, statusDiv);
     div.onclick = () => selectChat(c.id, c.userEmail);
     el.appendChild(div);
   }
@@ -110,7 +142,7 @@ function selectChat(chatId, email) {
     } else {
       $("typingIndicator").classList.add("hidden");
     }
-  });
+  }, (error) => console.error("sohbet durumu yüklenemedi", error));
 
   const q = query(
     collection(db, "chats", chatId, "messages"),
@@ -120,6 +152,9 @@ function selectChat(chatId, email) {
     const list = [];
     snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
     await renderMessages(list);
+  }, (error) => {
+    console.error("mesajlar yüklenemedi", error);
+    $("messages").textContent = "mesajlar yüklenemedi: " + error.message;
   });
 }
 
@@ -175,21 +210,27 @@ $("inputForm").addEventListener("submit", async (e) => {
   const text = $("messageInput").value.trim();
   if (!text && !pendingFile) return;
 
-  const msgRef = doc(collection(db, "chats", currentChatId, "messages"));
-  let imageUrl = null;
-  if (pendingFile) imageUrl = await uploadImage(pendingFile);
+  try {
+    const msgRef = doc(collection(db, "chats", currentChatId, "messages"));
+    let imageUrl = null;
+    if (pendingFile) imageUrl = await uploadImage(pendingFile);
 
-  await setDoc(msgRef, {
-    sender: "evilclaude",
-    text: text || "",
-    imageUrl: imageUrl || null,
-    createdAt: serverTimestamp()
-  });
+    await setDoc(msgRef, {
+      sender: "evilclaude",
+      text: text || "",
+      imageUrl: imageUrl || null,
+      createdAt: serverTimestamp()
+    });
 
-  await updateDoc(doc(db, "chats", currentChatId), {
-    lastMessageAt: serverTimestamp(),
-    status: "active"
-  });
+    await setDoc(doc(db, "chats", currentChatId), {
+      lastMessageAt: serverTimestamp(),
+      status: "active"
+    }, { merge: true });
+  } catch (error) {
+    console.error("cevap gönderilemedi", error);
+    $("currentEmail").textContent = "gönderilemedi: " + error.message;
+    return;
+  }
 
   $("messageInput").value = "";
   pendingFile = null;
