@@ -43,9 +43,24 @@
 
     <main class="main">
       <header class="top-bar">
+        <button id="openChatsBtn" class="logout-btn">☰ sohbetler</button>
         <span class="top-title">Evil Claude</span>
-        <button id="logoutBtn" class="logout-btn">çıkış</button>
+        <span class="top-actions">
+          <button id="newChatBtn" class="logout-btn">＋ yeni</button>
+          <button id="logoutBtn" class="logout-btn">çıkış</button>
+        </span>
       </header>
+
+      <div id="chatDrawer" class="chat-drawer hidden">
+        <div class="chat-drawer-box">
+          <div class="chat-drawer-head">
+            <strong>Sohbetlerim</strong>
+            <button id="closeChatsBtn" class="logout-btn">kapat</button>
+          </div>
+          <button id="newChatBtn2" class="new-chat-btn">＋ yeni sohbet aç</button>
+          <div id="myChatList" class="my-chat-list"></div>
+        </div>
+      </div>
 
       <section id="welcome" class="welcome">
         <img src="https://i.imgur.com/fokpTZI.png" class="claude-profile" alt="Evil Claude" />
@@ -56,6 +71,13 @@
 
       <div id="wakingIndicator" class="waking hidden">
         <span class="pulse"></span> Evil Claude uyandırılıyor...
+      </div>
+
+      <div id="adminTyping" class="admin-typing hidden">
+        <img src="https://i.imgur.com/fokpTZI.png" class="typing-logo" alt="Evil Claude" />
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
       </div>
 
       <p id="sendError" class="admin-error"></p>

@@ -33,6 +33,10 @@ let pendingFile = null;
 let unsubMessages = null;
 let unsubChats = null;
 let unsubChatDoc = null;
+let allChats = [];
+let currentEmail = "";
+let adminTypingTimeout = null;
+let isAdminTyping = false;
 
 $("loginBtn").addEventListener("click", async () => {
   const email = $("email").value.trim();
@@ -105,6 +109,10 @@ function loadChats() {
     snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
     list.sort((a, b) =>
       (b.lastMessageAt?.toMillis?.() || 0) - (a.lastMessageAt?.toMillis?.() || 0));
+    allChats = list;
+    const waiting = list.filter((c) => c.status === "waiting").length;
+    $("chatsHeading").textContent =
+      "Sohbetler" + (waiting ? ` (${waiting} bekleyen)` : "");
     if (list.length === 0) {
       showPanelError("henüz sohbet yok");
       return;
@@ -120,9 +128,26 @@ function loadChats() {
   });
 }
 
+function formatTime(ts) {
+  const d = ts?.toDate?.();
+  if (!d) return "";
+  return d.toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+$("chatSearch")?.addEventListener("input", () => {
+  const q = $("chatSearch").value.trim().toLowerCase();
+  renderChatList(!q ? allChats : allChats.filter((c) =>
+    (c.userEmail || "").toLowerCase().includes(q) ||
+    (c.title || "").toLowerCase().includes(q)));
+});
+
 function renderChatList(list) {
   const el = $("chatList");
   el.innerHTML = "";
+  if (list.length === 0) {
+    showPanelError("sonuç yok");
+    return;
+  }
   for (const c of list) {
     const div = document.createElement("div");
     const isNew = c.status === "waiting" && c.id !== currentChatId;
@@ -133,19 +158,31 @@ function renderChatList(list) {
     const emailDiv = document.createElement("div");
     emailDiv.className = "chat-email";
     emailDiv.textContent = c.userEmail || c.id;
+    const titleDiv = document.createElement("div");
+    titleDiv.className = "chat-title";
+    titleDiv.textContent = c.title || c.lastMessageText || "Sohbet";
     const statusDiv = document.createElement("div");
     statusDiv.className = "chat-status " + (c.status || "");
-    statusDiv.textContent = statusText;
-    div.append(emailDiv, statusDiv);
+    statusDiv.textContent = statusText + " · " + formatTime(c.lastMessageAt);
+    div.append(emailDiv, titleDiv, statusDiv);
+    if (c.lastMessageText && c.lastMessageText !== c.title) {
+      const previewDiv = document.createElement("div");
+      previewDiv.className = "chat-preview";
+      previewDiv.textContent = c.lastMessageText;
+      div.appendChild(previewDiv);
+    }
     div.dataset.chatId = c.id;
-    div.onclick = () => selectChat(c.id, c.userEmail);
+    div.onclick = () => selectChat(c.id, c.userEmail, c.title);
     el.appendChild(div);
   }
 }
 
-function selectChat(chatId, email) {
+function selectChat(chatId, email, title) {
+  setAdminTyping(false);
   currentChatId = chatId;
+  currentEmail = email || "";
   $("currentEmail").textContent = email;
+  $("currentTitle").textContent = title || "";
   $("adminError").textContent = "";
   document.body.classList.add("chat-open");
   document.querySelectorAll(".chat-item").forEach((el) =>
@@ -185,6 +222,12 @@ async function renderMessages(list) {
   for (const m of list) {
     const div = document.createElement("div");
     div.className = `msg ${m.sender === "user" ? "user" : "ai"}`;
+    const label = document.createElement("div");
+    label.className = "msg-label";
+    label.textContent =
+      (m.sender === "user" ? (currentEmail || "kullanıcı") : "Evil Claude (sen)") +
+      " · " + formatTime(m.createdAt);
+    div.appendChild(label);
     if (m.imageUrl) {
       const img = document.createElement("img");
       img.src = m.imageUrl;
@@ -224,6 +267,19 @@ $("fileInput")?.addEventListener("change", (e) => {
   }
 });
 
+function setAdminTyping(value) {
+  if (!currentChatId || isAdminTyping === value) return;
+  isAdminTyping = value;
+  updateDoc(doc(db, "chats", currentChatId), { adminTyping: value }).catch(() => {});
+}
+
+$("messageInput")?.addEventListener("input", () => {
+  if (!currentChatId) return;
+  if ($("messageInput").value.length > 0) setAdminTyping(true);
+  clearTimeout(adminTypingTimeout);
+  adminTypingTimeout = setTimeout(() => setAdminTyping(false), 2000);
+});
+
 $("inputForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!currentChatId) {
@@ -249,8 +305,11 @@ $("inputForm").addEventListener("submit", async (e) => {
 
     await setDoc(doc(db, "chats", currentChatId), {
       lastMessageAt: serverTimestamp(),
-      status: "active"
+      lastMessageText: text || "📷 görsel",
+      status: "active",
+      adminTyping: false
     }, { merge: true });
+    isAdminTyping = false;
   } catch (error) {
     console.error("cevap gönderilemedi", error);
     $("adminError").textContent =

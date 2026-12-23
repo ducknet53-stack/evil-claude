@@ -1,8 +1,8 @@
 rules_version = '2';
 
 // Firebase Console > Firestore Database > Rules sekmesine yapıştırıp Publish et.
-// Admin panelin sohbet listesini görebilmesi için admin mailine izin şart;
-// bu kurallar yayınlanmadan panel boş/izin hatası gösterir.
+// Çoklu sohbet için güncellendi: kullanıcı kendi sohbetlerini (userId alanı)
+// açabilir/görebilir, admin hepsini görür.
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
@@ -17,11 +17,19 @@ service cloud.firestore {
       allow read, write: if isOwner(uid) || isAdmin();
     }
 
-    match /chats/{uid} {
-      allow read, write: if isOwner(uid) || isAdmin();
+    match /chats/{chatId} {
+      allow create: if isAdmin()
+        || isOwner(chatId)
+        || (request.auth != null && request.resource.data.userId == request.auth.uid);
+      allow read, update, delete: if isAdmin()
+        || isOwner(chatId)
+        || (request.auth != null && resource.data.userId == request.auth.uid);
 
       match /messages/{messageId} {
-        allow read, write: if isOwner(uid) || isAdmin();
+        allow read, write: if isAdmin()
+          || isOwner(chatId)
+          || (request.auth != null
+              && get(/databases/$(database)/documents/chats/$(chatId)).data.userId == request.auth.uid);
       }
     }
   }

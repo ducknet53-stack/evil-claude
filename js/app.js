@@ -25,13 +25,19 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
   doc, setDoc, collection, query, orderBy, onSnapshot,
-  serverTimestamp, updateDoc
+  serverTimestamp, updateDoc, where
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
 let currentChatId = null;
+let currentUser = null;
+let myChats = [];
+let adminTyping = false;
+let lastSender = null;
 let pendingFile = null;
 let unsubscribeMessages = null;
+let unsubscribeChats = null;
+let unsubscribeChatDoc = null;
 let typingTimeout = null;
 let isTyping = false;
 
@@ -108,8 +114,10 @@ $("registerBtn").addEventListener("click", async () => {
       await setDoc(doc(db, "chats", uid), {
         userId: uid,
         userEmail: cred.user.email,
+        title: "Yeni sohbet",
         status: "waiting",
         userTyping: false,
+        adminTyping: false,
         lastMessageAt: serverTimestamp(),
         createdAt: serverTimestamp()
       });
@@ -134,15 +142,19 @@ $("registerBtn").addEventListener("click", async () => {
 onAuthStateChanged(auth, (user) => {
   $("loadingScreen")?.classList.add("hidden");
   if (user) {
-    currentChatId = user.uid;
+    currentUser = user;
     $("authScreen").classList.add("hidden");
     $("appScreen").classList.remove("hidden");
     setGreeting(user.email);
-    loadMessages();
+    loadMyChats();
   } else {
+    currentUser = null;
+    currentChatId = null;
     $("authScreen").classList.remove("hidden");
     $("appScreen").classList.add("hidden");
     if (unsubscribeMessages) unsubscribeMessages();
+    if (unsubscribeChats) unsubscribeChats();
+    if (unsubscribeChatDoc) unsubscribeChatDoc();
   }
 });
 
@@ -152,6 +164,111 @@ function setGreeting(email) {
 }
 
 $("logoutBtn")?.addEventListener("click", () => signOut(auth));
+
+function formatTime(ts) {
+  const d = ts?.toDate?.();
+  if (!d) return "";
+  return d.toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function loadMyChats() {
+  const q = query(collection(db, "chats"), where("userId", "==", currentUser.uid));
+  unsubscribeChats = onSnapshot(q, (snap) => {
+    myChats = [];
+    snap.forEach((d) => myChats.push({ id: d.id, ...d.data() }));
+    myChats.sort((a, b) =>
+      (b.lastMessageAt?.toMillis?.() || 0) - (a.lastMessageAt?.toMillis?.() || 0));
+    renderMyChats();
+    if (!currentChatId) {
+      // En son sohbeti aç; hiç yoksa eski tek-sohbet dokümanına düş.
+      selectChat(myChats[0]?.id || currentUser.uid);
+    }
+  }, (error) => {
+    console.error("sohbetler yüklenemedi", error);
+    if (!currentChatId) selectChat(currentUser.uid);
+  });
+}
+
+function renderMyChats() {
+  const el = $("myChatList");
+  el.innerHTML = "";
+  if (myChats.length === 0) {
+    el.textContent = "henüz sohbet yok";
+    return;
+  }
+  for (const c of myChats) {
+    const btn = document.createElement("button");
+    btn.className = "my-chat-item" + (c.id === currentChatId ? " active" : "");
+    const title = document.createElement("div");
+    title.className = "my-chat-title";
+    title.textContent = c.title || c.lastMessageText || "Sohbet";
+    const meta = document.createElement("div");
+    meta.className = "my-chat-meta" + (c.status === "waiting" ? " waiting" : "");
+    meta.textContent =
+      (c.status === "waiting" ? "● cevap bekleniyor · " : "") + formatTime(c.lastMessageAt);
+    btn.append(title, meta);
+    btn.onclick = () => {
+      selectChat(c.id);
+      $("chatDrawer").classList.add("hidden");
+    };
+    el.appendChild(btn);
+  }
+}
+
+function selectChat(chatId) {
+  currentChatId = chatId;
+  adminTyping = false;
+  lastSender = null;
+  renderMyChats();
+  if (unsubscribeChatDoc) unsubscribeChatDoc();
+  unsubscribeChatDoc = onSnapshot(doc(db, "chats", chatId), (d) => {
+    adminTyping = !!(d.exists() && d.data().adminTyping);
+    updateIndicators();
+  }, () => {});
+  loadMessages();
+}
+
+function updateIndicators() {
+  // Admin yazıyorsa logo + turuncu noktalar; "uyandırılıyor" o sırada gizli.
+  // Admin cevap verince ikisi de gider.
+  $("adminTyping").classList.toggle("hidden", !adminTyping);
+  $("wakingIndicator").classList.toggle(
+    "hidden", adminTyping || lastSender !== "user");
+}
+
+async function newChat() {
+  $("sendError").textContent = "";
+  try {
+    const ref = doc(collection(db, "chats"));
+    await setDoc(ref, {
+      userId: currentUser.uid,
+      userEmail: currentUser.email,
+      title: "Yeni sohbet",
+      status: "active",
+      userTyping: false,
+      adminTyping: false,
+      lastMessageAt: serverTimestamp(),
+      createdAt: serverTimestamp()
+    });
+    selectChat(ref.id);
+    $("chatDrawer").classList.add("hidden");
+    $("messageInput").focus();
+  } catch (error) {
+    console.error("yeni sohbet açılamadı", error);
+    $("sendError").textContent =
+      "yeni sohbet açılamadı (Firestore kurallarının güncellenmesi gerekebilir)";
+  }
+}
+
+$("newChatBtn")?.addEventListener("click", newChat);
+$("newChatBtn2")?.addEventListener("click", newChat);
+$("openChatsBtn")?.addEventListener("click", () =>
+  $("chatDrawer").classList.remove("hidden"));
+$("closeChatsBtn")?.addEventListener("click", () =>
+  $("chatDrawer").classList.add("hidden"));
+$("chatDrawer")?.addEventListener("click", (e) => {
+  if (e.target === $("chatDrawer")) $("chatDrawer").classList.add("hidden");
+});
 
 $("fileInput")?.addEventListener("change", (e) => {
   pendingFile = e.target.files[0];
@@ -191,6 +308,7 @@ $("messageInput")?.addEventListener("input", () => {
 });
 
 function loadMessages() {
+  if (unsubscribeMessages) unsubscribeMessages();
   const q = query(
     collection(db, "chats", currentChatId, "messages"),
     orderBy("createdAt")
@@ -209,11 +327,8 @@ function loadMessages() {
     }
 
     const last = list[list.length - 1];
-    if (last && last.sender === "user") {
-      $("wakingIndicator").classList.remove("hidden");
-    } else {
-      $("wakingIndicator").classList.add("hidden");
-    }
+    lastSender = last ? last.sender : null;
+    updateIndicators();
   }, (error) => {
     console.error("mesajlar yüklenemedi", error);
   });
@@ -262,11 +377,17 @@ $("inputForm").addEventListener("submit", async (e) => {
       createdAt: serverTimestamp()
     });
 
-    await setDoc(doc(db, "chats", currentChatId), {
+    const current = myChats.find((c) => c.id === currentChatId);
+    const patch = {
       lastMessageAt: serverTimestamp(),
+      lastMessageText: text || "📷 görsel",
       status: "waiting",
       userTyping: false
-    }, { merge: true });
+    };
+    if (!current?.title || current.title === "Yeni sohbet") {
+      patch.title = (text || "Görsel").slice(0, 40);
+    }
+    await setDoc(doc(db, "chats", currentChatId), patch, { merge: true });
   } catch (error) {
     console.error("mesaj gönderilemedi", error);
     $("sendError").textContent = "mesaj gönderilemedi, tekrar dene";
