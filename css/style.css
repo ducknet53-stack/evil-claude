@@ -294,3 +294,6 @@ body {
 .msg-text th { background: #232321; }
 .msg-text blockquote { border-left: 3px solid #d97757; margin: 0.6rem 0; padding: 0.2rem 0 0.2rem 0.8rem; color: #c9c6c1; }
 .msg-text a { color: #e08a63; }
+
+.limit-info { text-align: center; font-size: 0.78rem; color: #9a968f; margin: 0.3rem 0 0; }
+.limit-info.full { color: #e08a63; font-weight: 600; }

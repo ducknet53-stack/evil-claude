@@ -38,6 +38,9 @@ let pendingFile = null;
 let unsubscribeMessages = null;
 let unsubscribeChats = null;
 let unsubscribeChatDoc = null;
+let unsubscribeUserDoc = null;
+const DAILY_LIMIT = 20;
+let todayCount = 0;
 let typingTimeout = null;
 let isTyping = false;
 
@@ -146,6 +149,7 @@ onAuthStateChanged(auth, (user) => {
     $("authScreen").classList.add("hidden");
     $("appScreen").classList.remove("hidden");
     setGreeting(user.email);
+    watchLimit(user);
     loadMyChats();
   } else {
     currentUser = null;
@@ -155,8 +159,41 @@ onAuthStateChanged(auth, (user) => {
     if (unsubscribeMessages) unsubscribeMessages();
     if (unsubscribeChats) unsubscribeChats();
     if (unsubscribeChatDoc) unsubscribeChatDoc();
+    if (unsubscribeUserDoc) unsubscribeUserDoc();
   }
 });
+
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function watchLimit(user) {
+  if (unsubscribeUserDoc) unsubscribeUserDoc();
+  unsubscribeUserDoc = onSnapshot(doc(db, "users", user.uid), (d) => {
+    const data = d.exists() ? d.data() : {};
+    todayCount = data.msgDate === todayStr() ? (data.msgCount || 0) : 0;
+    updateLimitUI();
+  }, () => {});
+}
+
+function updateLimitUI() {
+  const left = Math.max(0, DAILY_LIMIT - todayCount);
+  const el = $("limitInfo");
+  if (!el) return;
+  if (left <= 0) {
+    el.textContent = "Günlük mesaj limitin doldu. Yarın tekrar gel 😴";
+    el.classList.add("full");
+    $("messageInput").disabled = true;
+    $("messageInput").placeholder = "limit doldu";
+  } else {
+    el.textContent = `bugün kalan mesaj: ${left}/${DAILY_LIMIT}`;
+    el.classList.remove("full");
+    $("messageInput").disabled = false;
+    $("messageInput").placeholder = "Evil Claude'a yaz";
+  }
+}
 
 function setGreeting(email) {
   const name = email.split("@")[0];
@@ -373,6 +410,10 @@ $("inputForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = $("messageInput").value.trim();
   if (!text && !pendingFile) return;
+  if (todayCount >= DAILY_LIMIT) {
+    $("sendError").textContent = "Günlük mesaj limitin doldu. Yarın tekrar gel 😴";
+    return;
+  }
   $("sendError").textContent = "";
   $("messageInput").value = "";
   autoGrow();
@@ -400,6 +441,10 @@ $("inputForm").addEventListener("submit", async (e) => {
       patch.title = (text || "Görsel").slice(0, 40);
     }
     await setDoc(doc(db, "chats", currentChatId), patch, { merge: true });
+    todayCount += 1;
+    updateLimitUI();
+    setDoc(doc(db, "users", currentUser.uid),
+      { msgDate: todayStr(), msgCount: todayCount }, { merge: true }).catch(() => {});
   } catch (error) {
     console.error("mesaj gönderilemedi", error);
     $("sendError").textContent = "mesaj gönderilemedi, tekrar dene";

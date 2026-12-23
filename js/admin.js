@@ -35,6 +35,7 @@ let unsubChats = null;
 let unsubChatDoc = null;
 let allChats = [];
 let currentEmail = "";
+let currentUserId = "";
 let adminTypingTimeout = null;
 let isAdminTyping = false;
 
@@ -172,15 +173,16 @@ function renderChatList(list) {
       div.appendChild(previewDiv);
     }
     div.dataset.chatId = c.id;
-    div.onclick = () => selectChat(c.id, c.userEmail, c.title);
+    div.onclick = () => selectChat(c.id, c.userEmail, c.title, c.userId);
     el.appendChild(div);
   }
 }
 
-function selectChat(chatId, email, title) {
+function selectChat(chatId, email, title, userId) {
   setAdminTyping(false);
   currentChatId = chatId;
   currentEmail = email || "";
+  currentUserId = userId || "";
   $("currentEmail").textContent = email;
   $("currentTitle").textContent = title || "";
   $("adminError").textContent = "";
@@ -353,5 +355,18 @@ messageBox?.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey && !isTouch) {
     e.preventDefault();
     $("inputForm").requestSubmit();
+  }
+});
+
+// Kullanıcının günlük limitini sıfırla
+$("resetLimitBtn")?.addEventListener("click", async () => {
+  if (!currentChatId) { $("adminError").textContent = "önce bir sohbet seç"; return; }
+  const uid = currentUserId || currentChatId;
+  try {
+    await setDoc(doc(db, "users", uid), { msgCount: 0 }, { merge: true });
+    $("adminError").textContent = "limit sıfırlandı ✅";
+  } catch (e) {
+    console.error(e);
+    $("adminError").textContent = "limit sıfırlanamadı";
   }
 });
