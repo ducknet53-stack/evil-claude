@@ -275,3 +275,8 @@ body {
 .msg.ai { flex-direction: row; align-items: flex-start; gap: 0.5rem; max-width: 92%; }
 .msg-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; margin-top: 0.15rem; }
 .msg-content { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; min-width: 0; }
+
+/* Evil Claude mesajlarında balon yok, sadece logo + yazı; balon yalnızca kullanıcıda */
+.msg.ai .msg-text { background: transparent; border: none; padding: 0.15rem 0; }
+.msg.user .msg-content { align-items: flex-end; }
+.msg-image { max-width: min(320px, 70vw); max-height: 320px; object-fit: contain; }
