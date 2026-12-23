@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <title>Evil Claude</title>
-  <link rel="stylesheet" href="css/style.css?v=20261223-12" />
+  <link rel="stylesheet" href="css/style.css?v=20261223-13" />
 </head>
 <body>
   <div id="loadingScreen" class="screen loading-screen">yükleniyor...</div>
@@ -67,18 +67,21 @@
         <h1 id="greeting">Mutlu yıllar</h1>
               </section>
 
-      <section id="messages" class="messages hidden"></section>
+      <section id="messages" class="messages hidden"><div id="messageList" class="message-list"></div>
 
       <div id="wakingIndicator" class="waking hidden">
-        <span class="pulse"></span> <span id="wakingText">Evil Claude uyandırılıyor...</span>
+        <img src="https://i.imgur.com/fokpTZI.png" class="typing-logo" alt="Evil Claude" />
+        <span id="wakingText" class="shimmer-text">Evil Claude uyandırılıyor...</span>
       </div>
 
       <div id="adminTyping" class="admin-typing hidden">
         <img src="https://i.imgur.com/fokpTZI.png" class="typing-logo" alt="Evil Claude" />
+        <span class="shimmer-text">Yazıyorum</span>
         <span class="typing-dot"></span>
         <span class="typing-dot"></span>
         <span class="typing-dot"></span>
       </div>
+      </section>
 
       <p id="limitInfo" class="limit-info"></p>
       <p id="sendError" class="admin-error"></p>
@@ -97,6 +100,6 @@
     </main>
   </div>
 
-  <script type="module" src="js/app.js?v=20261223-12"></script>
+  <script type="module" src="js/app.js?v=20261223-13"></script>
 </body>
 </html>

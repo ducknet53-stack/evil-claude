@@ -274,8 +274,10 @@ function updateIndicators() {
   $("wakingIndicator").classList.toggle(
     "hidden", adminTyping || lastSender !== "user");
   // İlk cevap öncesi "uyandırılıyor", sohbet başladıktan sonra "düşünüyor"
+  const scroller = $("messages");
+  scroller.scrollTop = scroller.scrollHeight;
   $("wakingText").textContent = hasAdminReply
-    ? "Evil Claude düşünüyor..."
+    ? "Düşünüyorum"
     : "Evil Claude uyandırılıyor...";
 }
 
@@ -380,7 +382,7 @@ function loadMessages() {
 
 async function renderMessages(list) {
   const { renderMarkdown, attachCopyButtons } = await loadFormat();
-  const box = $("messages");
+  const box = $("messageList");
   box.innerHTML = "";
   for (const m of list) {
     const div = document.createElement("div");
@@ -410,7 +412,8 @@ async function renderMessages(list) {
     box.appendChild(div);
   }
   attachCopyButtons(box);
-  box.scrollTop = box.scrollHeight;
+  const scroller = $("messages");
+  scroller.scrollTop = scroller.scrollHeight;
 }
 
 $("inputForm").addEventListener("submit", async (e) => {
