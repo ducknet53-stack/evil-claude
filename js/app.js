@@ -34,6 +34,7 @@ let currentUser = null;
 let myChats = [];
 let adminTyping = false;
 let lastSender = null;
+let hasAdminReply = false;
 let pendingFile = null;
 let unsubscribeMessages = null;
 let unsubscribeChats = null;
@@ -256,6 +257,7 @@ function selectChat(chatId) {
   currentChatId = chatId;
   adminTyping = false;
   lastSender = null;
+  hasAdminReply = false;
   renderMyChats();
   if (unsubscribeChatDoc) unsubscribeChatDoc();
   unsubscribeChatDoc = onSnapshot(doc(db, "chats", chatId), (d) => {
@@ -271,6 +273,10 @@ function updateIndicators() {
   $("adminTyping").classList.toggle("hidden", !adminTyping);
   $("wakingIndicator").classList.toggle(
     "hidden", adminTyping || lastSender !== "user");
+  // İlk cevap öncesi "uyandırılıyor", sohbet başladıktan sonra "düşünüyor"
+  $("wakingText").textContent = hasAdminReply
+    ? "Evil Claude düşünüyor..."
+    : "Evil Claude uyandırılıyor...";
 }
 
 async function newChat() {
@@ -365,6 +371,7 @@ function loadMessages() {
 
     const last = list[list.length - 1];
     lastSender = last ? last.sender : null;
+    hasAdminReply = list.some((m) => m.sender !== "user");
     updateIndicators();
   }, (error) => {
     console.error("mesajlar yüklenemedi", error);
