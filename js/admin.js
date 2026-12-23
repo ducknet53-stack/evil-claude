@@ -300,6 +300,8 @@ $("inputForm").addEventListener("submit", async (e) => {
   if (!text && !pendingFile) return;
   $("adminError").textContent = "";
   $("sendBtn").disabled = true;
+  $("messageInput").value = "";
+  autoGrow();
 
   try {
     const msgRef = doc(collection(db, "chats", currentChatId, "messages"));
@@ -326,13 +328,13 @@ $("inputForm").addEventListener("submit", async (e) => {
       error.code === "permission-denied"
         ? "gönderilemedi: Firestore izni yok, kuralları yayınladın mı?"
         : "gönderilemedi: " + error.message;
+    $("messageInput").value = text;
+    autoGrow();
     return;
   } finally {
     $("sendBtn").disabled = false;
   }
 
-  $("messageInput").value = "";
-    autoGrow();
   pendingFile = null;
   $("preview").innerHTML = "";
   $("fileInput").value = "";

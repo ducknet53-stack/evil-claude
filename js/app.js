@@ -374,6 +374,8 @@ $("inputForm").addEventListener("submit", async (e) => {
   const text = $("messageInput").value.trim();
   if (!text && !pendingFile) return;
   $("sendError").textContent = "";
+  $("messageInput").value = "";
+  autoGrow();
 
   try {
     const msgRef = doc(collection(db, "chats", currentChatId, "messages"));
@@ -401,12 +403,12 @@ $("inputForm").addEventListener("submit", async (e) => {
   } catch (error) {
     console.error("mesaj gönderilemedi", error);
     $("sendError").textContent = "mesaj gönderilemedi, tekrar dene";
+    $("messageInput").value = text;
+    autoGrow();
     return;
   }
 
   isTyping = false;
-  $("messageInput").value = "";
-    autoGrow();
   pendingFile = null;
   $("preview").innerHTML = "";
   $("fileInput").value = "";
