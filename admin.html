@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Admin — Evil Claude</title>
-  <link rel="stylesheet" href="css/style.css?v=20261223-9" />
+  <link rel="stylesheet" href="css/style.css?v=20261223-10" />
   <style>
     .admin-layout { display: flex; width: 100%; height: 100dvh; }
     .admin-sidebar {
@@ -53,6 +53,7 @@
       padding: 0 1.2rem; color: #e06c60; font-size: 0.82rem;
     }
     .admin-error:empty { display: none; }
+    .limit-bar { padding: 0.45rem 1rem; border-bottom: 1px solid #2a2a28; display: flex; justify-content: flex-end; }
     .admin-main .input-bar { margin-bottom: calc(0.6rem + env(safe-area-inset-bottom)); }
     #sendBtn { width: auto; padding: 0 1rem; border-radius: 21px; font-size: 0.9rem; }
     #sendBtn:disabled { opacity: 0.5; }
@@ -97,9 +98,11 @@
             <div id="currentEmail">bir sohbet seç</div>
             <div id="currentTitle"></div>
           </div>
-          <button id="resetLimitBtn" class="logout-btn">limiti sıfırla</button>
           <button id="logoutBtn" class="logout-btn">çıkış</button>
         </header>
+        <div class="limit-bar">
+          <button id="resetLimitBtn" class="logout-btn">bu kullanıcının limitini sıfırla</button>
+        </div>
         <section id="messages" class="messages">
           <p class="empty-state">Soldan bir sohbet seç, cevabını buradan yaz.</p>
         </section>
@@ -121,6 +124,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/admin.js?v=20261223-9"></script>
+  <script type="module" src="js/admin.js?v=20261223-10"></script>
 </body>
 </html>
