@@ -27,8 +27,7 @@ module.exports = async (req, res) => {
     if (!token) return res.status(200).json({ ok: false, reason: "no token" });
     await admin.messaging().send({
       token,
-      notification: { title: title || "Evil Claude", body: body || "Yeni mesajın var" },
-      data: { url: url || "/" },
+      data: { title: title || "Evil Claude", body: body || "Yeni mesajın var", url: url || "/" },
       webpush: { fcmOptions: { link: url || "/" } },
     });
     return res.status(200).json({ ok: true });

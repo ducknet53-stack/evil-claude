@@ -10,8 +10,8 @@ firebase.initializeApp({
 });
 const messaging = firebase.messaging();
 messaging.onBackgroundMessage((payload) => {
-  const title = payload.notification?.title || "Evil Claude";
-  const body = payload.notification?.body || "Yeni mesajın var";
+  const title = payload.data?.title || payload.notification?.title || "Evil Claude";
+  const body = payload.data?.body || payload.notification?.body || "Yeni mesajın var";
   self.registration.showNotification(title, {
     body,
     icon: "https://i.imgur.com/fokpTZI.png",
