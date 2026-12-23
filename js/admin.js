@@ -41,14 +41,28 @@ $("loginBtn").addEventListener("click", async () => {
     $("authError").textContent = "mail ve şifre yaz";
     return;
   }
+  $("loginBtn").disabled = true;
+  $("authError").textContent = "";
   try {
     await signInWithEmailAndPassword(auth, email, pass);
   } catch (e) {
-    $("authError").textContent = e.message;
+    $("authError").textContent =
+      e.code === "auth/invalid-credential" || e.code === "auth/wrong-password"
+        ? "mail veya şifre yanlış"
+        : e.message;
+  } finally {
+    $("loginBtn").disabled = false;
   }
 });
 
-$("logoutBtn").addEventListener("click", () => signOut(auth));
+$("logoutBtn").addEventListener("click", () => {
+  document.body.classList.remove("chat-open");
+  signOut(auth);
+});
+
+$("backBtn").addEventListener("click", () => {
+  document.body.classList.remove("chat-open");
+});
 
 for (const id of ["email", "password"]) {
   $(id).addEventListener("keydown", (e) => {
@@ -122,6 +136,7 @@ function renderChatList(list) {
     statusDiv.className = "chat-status " + (c.status || "");
     statusDiv.textContent = statusText;
     div.append(emailDiv, statusDiv);
+    div.dataset.chatId = c.id;
     div.onclick = () => selectChat(c.id, c.userEmail);
     el.appendChild(div);
   }
@@ -130,6 +145,10 @@ function renderChatList(list) {
 function selectChat(chatId, email) {
   currentChatId = chatId;
   $("currentEmail").textContent = email;
+  $("adminError").textContent = "";
+  document.body.classList.add("chat-open");
+  document.querySelectorAll(".chat-item").forEach((el) =>
+    el.classList.toggle("active", el.dataset.chatId === chatId));
   if (unsubMessages) unsubMessages();
   if (unsubChatDoc) unsubChatDoc();
 
@@ -206,9 +225,14 @@ $("fileInput")?.addEventListener("change", (e) => {
 
 $("inputForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!currentChatId) return;
+  if (!currentChatId) {
+    $("adminError").textContent = "önce bir sohbet seç";
+    return;
+  }
   const text = $("messageInput").value.trim();
   if (!text && !pendingFile) return;
+  $("adminError").textContent = "";
+  $("sendBtn").disabled = true;
 
   try {
     const msgRef = doc(collection(db, "chats", currentChatId, "messages"));
@@ -228,12 +252,18 @@ $("inputForm").addEventListener("submit", async (e) => {
     }, { merge: true });
   } catch (error) {
     console.error("cevap gönderilemedi", error);
-    $("currentEmail").textContent = "gönderilemedi: " + error.message;
+    $("adminError").textContent =
+      error.code === "permission-denied"
+        ? "gönderilemedi: Firestore izni yok, kuralları yayınladın mı?"
+        : "gönderilemedi: " + error.message;
     return;
+  } finally {
+    $("sendBtn").disabled = false;
   }
 
   $("messageInput").value = "";
   pendingFile = null;
   $("preview").innerHTML = "";
   $("fileInput").value = "";
+  $("messageInput").focus();
 });

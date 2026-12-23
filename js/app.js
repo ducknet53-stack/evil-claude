@@ -20,7 +20,8 @@ async function loadFormat() {
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  onAuthStateChanged
+  onAuthStateChanged,
+  signOut
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
   doc, setDoc, collection, query, orderBy, onSnapshot,
@@ -149,25 +150,7 @@ function setGreeting(email) {
   $("greeting").textContent = `Mutlu yıllar, ${name}`;
 }
 
-$("openSidebar")?.addEventListener("click", () => {
-  $("sidebar").classList.add("open");
-  $("sidebarOverlay").classList.remove("hidden");
-});
-$("closeSidebar")?.addEventListener("click", () => {
-  $("sidebar").classList.remove("open");
-  $("sidebarOverlay").classList.add("hidden");
-});
-$("sidebarOverlay")?.addEventListener("click", () => {
-  $("sidebar").classList.remove("open");
-  $("sidebarOverlay").classList.add("hidden");
-});
-$("newChatBtn")?.addEventListener("click", () => {
-  $("sidebar").classList.remove("open");
-  $("sidebarOverlay").classList.add("hidden");
-  $("messages").classList.add("hidden");
-  $("welcome").classList.remove("hidden");
-  $("wakingIndicator").classList.add("hidden");
-});
+$("logoutBtn")?.addEventListener("click", () => signOut(auth));
 
 $("fileInput")?.addEventListener("change", (e) => {
   pendingFile = e.target.files[0];
@@ -264,23 +247,30 @@ $("inputForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = $("messageInput").value.trim();
   if (!text && !pendingFile) return;
+  $("sendError").textContent = "";
 
-  const msgRef = doc(collection(db, "chats", currentChatId, "messages"));
-  let imageUrl = null;
-  if (pendingFile) imageUrl = await uploadImage(pendingFile);
+  try {
+    const msgRef = doc(collection(db, "chats", currentChatId, "messages"));
+    let imageUrl = null;
+    if (pendingFile) imageUrl = await uploadImage(pendingFile);
 
-  await setDoc(msgRef, {
-    sender: "user",
-    text: text || "",
-    imageUrl: imageUrl || null,
-    createdAt: serverTimestamp()
-  });
+    await setDoc(msgRef, {
+      sender: "user",
+      text: text || "",
+      imageUrl: imageUrl || null,
+      createdAt: serverTimestamp()
+    });
 
-  await setDoc(doc(db, "chats", currentChatId), {
-    lastMessageAt: serverTimestamp(),
-    status: "waiting",
-    userTyping: false
-  }, { merge: true });
+    await setDoc(doc(db, "chats", currentChatId), {
+      lastMessageAt: serverTimestamp(),
+      status: "waiting",
+      userTyping: false
+    }, { merge: true });
+  } catch (error) {
+    console.error("mesaj gönderilemedi", error);
+    $("sendError").textContent = "mesaj gönderilemedi, tekrar dene";
+    return;
+  }
 
   isTyping = false;
   $("messageInput").value = "";
