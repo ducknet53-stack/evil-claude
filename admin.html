@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin — Evil Claude</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .admin-layout { display: flex; width: 100%; height: 100vh; }
+    .admin-sidebar {
+      width: 280px; border-right: 1px solid #2a2a28; overflow-y: auto;
+      background: #1a1a18; padding: 1rem;
+    }
+    .admin-sidebar h2 { font-size: 1rem; margin-bottom: 1rem; }
+    .chat-item {
+      padding: 0.8rem; border-bottom: 1px solid #222; cursor: pointer;
+      border-radius: 8px;
+    }
+    .chat-item:hover, .chat-item.active { background: #262624; }
+    .chat-email { font-size: 0.85rem; }
+    .chat-status { font-size: 0.72rem; margin-top: 0.3rem; }
+    .chat-status.waiting { color: #fbbf24; }
+    .chat-status.active { color: #4ade80; }
+    .chat-item.new-msg {
+      background: rgba(251, 191, 36, 0.08);
+      border-left: 3px solid #fbbf24;
+    }
+    .admin-main { flex: 1; display: flex; flex-direction: column; }
+    .admin-header {
+      padding: 1rem; border-bottom: 1px solid #2a2a28;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .format-hint {
+      padding: 0.3rem 1.2rem 0.6rem;
+      color: #666;
+      font-size: 0.72rem;
+      font-family: "SF Mono", Monaco, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div id="authScreen" class="screen">
+    <div class="auth-box">
+      <img src="https://i.imgur.com/fokpTZI.png" class="brand-profile" alt="Claude" />
+      <h1>Admin Girişi</h1>
+      <input id="email" type="email" placeholder="admin mail" />
+      <input id="password" type="password" placeholder="şifre" />
+      <button id="loginBtn">giriş yap</button>
+      <p id="authError" class="error"></p>
+    </div>
+  </div>
+
+  <div id="adminScreen" class="screen hidden">
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <h2>Sohbetler</h2>
+        <div id="chatList"></div>
+      </aside>
+      <main class="admin-main">
+        <header class="admin-header">
+          <span id="currentEmail">— bir sohbet seç —</span>
+          <button id="logoutBtn" class="icon-btn dark">çıkış</button>
+        </header>
+        <section id="messages" class="messages"></section>
+        <div id="typingIndicator" class="typing hidden">
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+          <span class="typing-label">kullanıcı yazıyor</span>
+        </div>
+        <form id="inputForm" class="input-bar">
+          <label for="fileInput" class="icon-btn dark attach">＋</label>
+          <input id="fileInput" type="file" accept="image/*" hidden />
+          <div id="preview" class="preview"></div>
+          <input id="messageInput" type="text" placeholder="evil claude cevabı..." autocomplete="off" />
+          <button type="submit" class="icon-btn light">gönder</button>
+        </form>
+        <div class="format-hint">
+          *bold* · **bold** · `kod` · ```kod bloğu``` · satır başına - ile liste
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
