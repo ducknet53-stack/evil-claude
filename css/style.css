@@ -314,3 +314,19 @@ body {
   from { background-position: 200% 0; }
   to { background-position: -200% 0; }
 }
+
+.icon-top-btn {
+  position: relative; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid #33332f; background: #262624; color: #e8e6e3;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background .15s, transform .1s; flex: none;
+}
+.icon-top-btn svg { width: 19px; height: 19px; }
+.icon-top-btn:hover { background: #33332f; }
+.icon-top-btn:active { transform: scale(.94); }
+.icon-top-btn .push-dot {
+  position: absolute; top: 7px; right: 8px; width: 8px; height: 8px;
+  border-radius: 50%; background: #55554f; border: 2px solid #262624;
+}
+.icon-top-btn.on { color: #d97757; border-color: #d97757; }
+.icon-top-btn.on .push-dot { background: #22c55e; }

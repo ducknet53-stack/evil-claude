@@ -431,6 +431,6 @@ document.addEventListener("visibilitychange", () => {
 
 $("pushBtn")?.addEventListener("click", async () => {
   const r = await enablePush().catch(() => "hata");
-  $("pushBtn").textContent = r.includes("✅") ? "🔔✅" : "🔔⚠️";
+  $("pushBtn").classList.toggle("on", r.includes("✅"));
   $("pushBtn").title = r;
 });
