@@ -306,7 +306,7 @@ body {
   background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text;
   color: transparent; -webkit-text-fill-color: transparent;
-  animation: shimmer 1.6s linear infinite;
+  animation: shimmer 2.8s linear infinite;
 }
 @keyframes shimmer {
   from { background-position: 200% 0; }
