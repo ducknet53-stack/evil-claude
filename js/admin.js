@@ -34,6 +34,7 @@ let unsubMessages = null;
 let unsubChats = null;
 let unsubChatDoc = null;
 let allChats = [];
+let prevChatTimes = null;
 let currentEmail = "";
 let currentUserId = "";
 let unsubUserDoc = null;
@@ -111,6 +112,15 @@ function loadChats() {
     snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
     list.sort((a, b) =>
       (b.lastMessageAt?.toMillis?.() || 0) - (a.lastMessageAt?.toMillis?.() || 0));
+    // Yeni kullanıcı mesajı bildirimi (ilk yükleme hariç)
+    if (prevChatTimes) {
+      const fresh = list.some((c) => c.status === "waiting" &&
+        (c.lastMessageAt?.toMillis?.() || 0) > (prevChatTimes[c.id] || 0) &&
+        (document.hidden || c.id !== currentChatId));
+      if (fresh) notifyNewMessage();
+    }
+    prevChatTimes = {};
+    for (const c of list) prevChatTimes[c.id] = c.lastMessageAt?.toMillis?.() || 0;
     allChats = list;
     const waiting = list.filter((c) => c.status === "waiting").length;
     $("chatsHeading").textContent =
@@ -386,3 +396,32 @@ function watchUserLimit(uid) {
     if (el) el.textContent = `kullanıcının kalan hakkı: ${Math.max(0, 20 - used)}/20`;
   }, () => {});
 }
+
+// Bildirim: ses + titreşim + sekme başlığı (sayfa açıkken)
+let audioCtx = null;
+document.addEventListener("click", () => {
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} }
+  if (audioCtx?.state === "suspended") audioCtx.resume();
+}, { passive: true });
+const baseTitle = document.title;
+function notifyNewMessage() {
+  try { navigator.vibrate?.([120, 60, 120]); } catch {}
+  if (audioCtx) {
+    try {
+      const t = audioCtx.currentTime;
+      [880, 1174].forEach((f, i) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = f; o.type = "sine";
+        g.gain.setValueAtTime(0.0001, t + i * 0.15);
+        g.gain.exponentialRampToValueAtTime(0.18, t + i * 0.15 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.15 + 0.28);
+        o.connect(g).connect(audioCtx.destination);
+        o.start(t + i * 0.15); o.stop(t + i * 0.15 + 0.3);
+      });
+    } catch {}
+  }
+  if (document.hidden) document.title = "(1) yeni mesaj · " + baseTitle;
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) document.title = baseTitle;
+});
