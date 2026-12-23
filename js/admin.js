@@ -19,13 +19,21 @@ let unsubMessages = null;
 let unsubChats = null;
 let unsubChatDoc = null;
 
-$("loginBtn").onclick = async () => {
+$("loginBtn").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  const pass = $("password").value;
+  if (!email || !pass) {
+    $("authError").textContent = "mail ve şifre yaz";
+    return;
+  }
   try {
-    await signInWithEmailAndPassword(auth, $("email").value, $("password").value);
-  } catch (e) { $("authError").textContent = e.message; }
-};
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch (e) {
+    $("authError").textContent = e.message;
+  }
+});
 
-$("logoutBtn").onclick = () => signOut(auth);
+$("logoutBtn").addEventListener("click", () => signOut(auth));
 
 onAuthStateChanged(auth, (user) => {
   if (user && user.email === ADMIN_EMAIL) {
@@ -78,7 +86,6 @@ function selectChat(chatId, email) {
   if (unsubMessages) unsubMessages();
   if (unsubChatDoc) unsubChatDoc();
 
-  // kullanıcı yazıyor mu dinle
   unsubChatDoc = onSnapshot(doc(db, "chats", chatId), (d) => {
     if (!d.exists()) return;
     const data = d.data();
@@ -94,14 +101,14 @@ function selectChat(chatId, email) {
     collection(db, "chats", chatId, "messages"),
     orderBy("createdAt")
   );
-  unsubMessages = onSnapshot(q, (snap) => {
+  unsubMessages = onSnapshot(q, async (snap) => {
     const list = [];
     snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-    renderMessages(list);
+    await renderMessages(list);
   });
 }
 
-function renderMessages(list) {
+async function renderMessages(list) {
   const box = $("messages");
   box.innerHTML = "";
   for (const m of list) {
@@ -116,7 +123,7 @@ function renderMessages(list) {
     if (m.text) {
       const p = document.createElement("div");
       p.className = "msg-text";
-      p.innerHTML = renderMarkdown(m.text);
+      p.innerHTML = await renderMarkdown(m.text);
       div.appendChild(p);
     }
     box.appendChild(div);
@@ -125,7 +132,7 @@ function renderMessages(list) {
   box.scrollTop = box.scrollHeight;
 }
 
-$("fileInput").onchange = (e) => {
+$("fileInput")?.addEventListener("change", (e) => {
   pendingFile = e.target.files[0];
   const preview = $("preview");
   preview.innerHTML = "";
@@ -137,12 +144,16 @@ $("fileInput").onchange = (e) => {
     const remove = document.createElement("button");
     remove.textContent = "×";
     remove.className = "preview-remove";
-    remove.onclick = () => { pendingFile = null; preview.innerHTML = ""; $("fileInput").value = ""; };
+    remove.onclick = () => {
+      pendingFile = null;
+      preview.innerHTML = "";
+      $("fileInput").value = "";
+    };
     preview.appendChild(remove);
   }
-};
+});
 
-$("inputForm").onsubmit = async (e) => {
+$("inputForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!currentChatId) return;
   const text = $("messageInput").value.trim();
@@ -168,4 +179,4 @@ $("inputForm").onsubmit = async (e) => {
   pendingFile = null;
   $("preview").innerHTML = "";
   $("fileInput").value = "";
-};
+});
