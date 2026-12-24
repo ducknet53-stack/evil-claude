@@ -246,6 +246,7 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
   }
 
   nav.querySelectorAll("button").forEach((b) => b.onclick = () => {
+    document.activeElement?.blur();
     view = b.dataset.view;
     panel.hidden = view === "chat";
     render();
