@@ -18,21 +18,22 @@ module.exports = async (req, res) => {
     const list = (files || []).filter((f) => f && f.name && typeof f.content === "string")
       .map((f) => ({ file: f.name, data: f.content }));
     if (!list.length) return res.status(200).json({ ok: false, reason: "no files" });
-    let teamQuery = "";
+    const headers = { Authorization: `Bearer ${process.env.VERCEL_TOKEN}`, "Content-Type": "application/json" };
+    let scopes = [""];
     try {
-      const tr = await fetch("https://api.vercel.com/v2/teams", {
-        headers: { Authorization: `Bearer ${process.env.VERCEL_TOKEN}` },
-      });
+      const tr = await fetch("https://api.vercel.com/v2/teams", { headers });
       const td = await tr.json().catch(() => ({}));
-      const team = td.teams && td.teams[0];
-      if (team) teamQuery = "?teamId=" + team.id;
+      for (const t of td.teams || []) scopes.push("?teamId=" + t.id);
     } catch {}
-    const r = await fetch("https://api.vercel.com/v13/deployments" + teamQuery, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.VERCEL_TOKEN}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ name, files: list, projectSettings: { framework: null }, target: "production" }),
-    });
-    const data = await r.json().catch(() => ({}));
+    let data = {}, r = null;
+    for (const q of scopes) {
+      r = await fetch("https://api.vercel.com/v13/deployments" + q, {
+        method: "POST", headers,
+        body: JSON.stringify({ name, files: list, projectSettings: { framework: null }, target: "production" }),
+      });
+      data = await r.json().catch(() => ({}));
+      if (r.ok) break;
+    }
     if (!r.ok) return res.status(200).json({ ok: false, reason: data?.error?.message || "vercel error" });
     const alias = (data.alias && data.alias[0]) || data.url;
     return res.status(200).json({ ok: true, url: "https://" + alias });
