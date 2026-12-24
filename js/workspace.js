@@ -60,8 +60,9 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
         html = html.replace(new RegExp(`<script[^>]*src=["']${name}["'][^>]*>\\s*</script>`, "i"), `<script>${content}<\/script>`);
       }
     }
-    // preview içindeki linkler uygulamaya kaçmasın: # dışı href'leri etkisizleştir
-    return html.replace(/href=(["'])(?!#)[^"']*\1/gi, 'href="#"');
+    // srcdoc içinde # linki bile ana sayfayı yükler; tıklamayı yakalayıp elle kaydır
+    const guard = "<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;e.preventDefault();var h=a.getAttribute('href')||'';if(h.length>1&&h[0]==='#'){var t=document.getElementById(h.slice(1));if(t)t.scrollIntoView({behavior:'smooth'});}},true);<\/script>";
+    return html.includes("</body>") ? html.replace("</body>", guard + "</body>") : html + guard;
   }
 
   function render() {
