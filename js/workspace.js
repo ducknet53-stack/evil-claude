@@ -69,6 +69,7 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
     if (messagesEl && !activity.isConnected) messagesEl.appendChild(activity);
     const on = !!chat.previewOn;
     nav.hidden = !on;
+    document.body.classList.toggle("ws-on", on);
     if (!on) { panel.hidden = true; view = "chat"; }
     nav.querySelectorAll("button").forEach((b) =>
       b.classList.toggle("active", b.dataset.view === view));
@@ -90,6 +91,10 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
         messagesEl.scrollTop = messagesEl.scrollHeight;
       }
     } else activity.hidden = true;
+    if (on && chat.previewStatus === "working") {
+      document.getElementById("wakingIndicator")?.classList.add("hidden");
+      document.getElementById("adminTyping")?.classList.add("hidden");
+    }
     const doneBtnEl = panel.querySelector("#wsDoneBtn");
     if (doneBtnEl) {
       const isDone = chat.previewStatus === "done";
@@ -219,6 +224,11 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
   panel.querySelector("#wsClose").onclick = () => { view = "chat"; panel.hidden = true; render(); };
   const doneBtn = panel.querySelector("#wsDoneBtn");
   if (doneBtn) doneBtn.onclick = () => setActivity("İşlem bitti", "done");
+  if (!isAdmin) {
+    document.getElementById("inputForm")?.addEventListener("submit", () => {
+      if (chat.previewOn) setTimeout(() => setActivity("Düşünüyorum"), 600);
+    });
+  }
   // admin mesaj gönderince işlem otomatik bitti sayılır
   if (isAdmin) {
     document.getElementById("inputForm")?.addEventListener("submit", () => {

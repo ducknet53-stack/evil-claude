@@ -416,3 +416,6 @@ body {
 .ws-done-text small { color: #b8b5ae; }
 .ws-done-open { flex: none; border: 0; border-radius: 999px; background: #d97757; color: #fff;
   padding: 0.55rem 0.95rem; font-weight: 600; cursor: pointer; }
+
+body.ws-on .input-bar { margin-bottom: 5.4rem; }
+body.ws-on .limit-info { margin-bottom: 0.2rem; }
