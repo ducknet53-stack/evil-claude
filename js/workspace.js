@@ -11,10 +11,10 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
   nav.className = "ws-nav";
   nav.hidden = true;
   nav.innerHTML = `
-    <button data-view="chat" class="active" title="sohbet">💬<span>Sohbet</span></button>
-    <button data-view="preview" title="preview">👁<span>Preview</span></button>
-    <button data-view="code" title="kod">&lt;/&gt;<span>Kod</span></button>
-    <button data-view="publish" title="publish">🚀<span>Publish</span></button>`;
+    <button data-view="chat" class="active" title="sohbet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Sohbet</span></button>
+    <button data-view="preview" title="preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><span>Preview</span></button>
+    <button data-view="code" title="kod"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg><span>Kod</span></button>
+    <button data-view="publish" title="publish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg><span>Publish</span></button>`;
   document.body.appendChild(nav);
 
   const panel = document.createElement("div");
@@ -60,7 +60,8 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
         html = html.replace(new RegExp(`<script[^>]*src=["']${name}["'][^>]*>\\s*</script>`, "i"), `<script>${content}<\/script>`);
       }
     }
-    return html;
+    const guard = "<script>document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&!/^#/.test(a.getAttribute('href')||''))e.preventDefault();},true);<\/script>";
+    return html.includes("</body>") ? html.replace("</body>", guard + "</body>") : html + guard;
   }
 
   function render() {
@@ -96,7 +97,7 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
       const cur = files.find((f) => f.name === openFile);
       body.innerHTML = `
         <div class="ws-files">
-          ${files.map((f) => `<button class="ws-file ${f.name === openFile ? "active" : ""}" data-name="${esc(f.name)}">📄 ${esc(f.name)}</button>`).join("") || "<p class='ws-empty'>Henüz dosya yok.</p>"}
+          ${files.map((f) => `<button class="ws-file ${f.name === openFile ? "active" : ""}" data-name="${esc(f.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> ${esc(f.name)}</button>`).join("") || "<p class='ws-empty'>Henüz dosya yok.</p>"}
           ${isAdmin ? '<button id="wsNewFile" class="ws-file new">＋ yeni dosya</button>' : ""}
         </div>
         <div class="ws-editor">
@@ -123,12 +124,20 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
           openFile = name;
           setActivity(`${name} oluşturuldu`);
         };
+        const codeBox = body.querySelector("#wsCode");
+        if (codeBox) {
+          let typingTimer = null;
+          codeBox.addEventListener("input", () => {
+            clearTimeout(typingTimer);
+            typingTimer = setTimeout(() => setActivity(`${openFile} yazılıyor`), 600);
+          });
+        }
         const save = body.querySelector("#wsSaveFile");
         if (save) save.onclick = async () => {
           const content = body.querySelector("#wsCode").value;
           await setDoc(doc(db, "chats", chatId, "files", openFile),
             { name: openFile, content, updatedAt: serverTimestamp() }).catch(() => {});
-          setActivity(`${openFile} yazılıyor`);
+          setActivity(`${openFile} kaydedildi`);
           save.textContent = "kaydedildi ✓";
           setTimeout(() => { save.textContent = "kaydet"; }, 1500);
         };
@@ -166,7 +175,7 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
                   `<option ${req?.where === o ? "selected" : ""}>${o}</option>`).join("")}
               </select></label>
             <label>Not (isteğe bağlı)<textarea id="wsNote" rows="3" placeholder="örn. alan adım olsun">${esc(req?.note || "")}</textarea></label>
-            <button class="ws-publish-btn" type="submit">🚀 Yayın isteği gönder</button>
+            <button class="ws-publish-btn" type="submit">Yayın isteği gönder</button>
             ${req ? `<p class="ws-empty">İsteğin gönderildi · durum: ${esc(req.status || "bekliyor")}</p>` : ""}
           </form>`;
         body.querySelector("#wsPublishForm").onsubmit = async (e) => {
@@ -208,7 +217,7 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
   if (isAdmin) {
     toggleBtn = document.createElement("button");
     toggleBtn.className = "logout-btn";
-    toggleBtn.textContent = "👁 preview: kapalı";
+    toggleBtn.textContent = "preview: kapalı";
     document.querySelector(".limit-bar")?.appendChild(toggleBtn);
     toggleBtn.onclick = async () => {
       if (!chatId) return;
@@ -228,7 +237,7 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
     if (!chatId) { render(); return; }
     unsubChat = onSnapshot(doc(db, "chats", chatId), (snap) => {
       chat = snap.exists() ? snap.data() : {};
-      if (toggleBtn) toggleBtn.textContent = chat.previewOn ? "👁 preview: AÇIK" : "👁 preview: kapalı";
+      if (toggleBtn) toggleBtn.textContent = chat.previewOn ? "preview: AÇIK" : "preview: kapalı";
       render();
     }, () => {});
     unsubFiles = onSnapshot(collection(db, "chats", chatId, "files"), (snap) => {

@@ -402,3 +402,6 @@ body {
 .ws-publish-form input, .ws-publish-form select, .ws-publish-form textarea {
   background: #262624; border: 1px solid #3a3a36; border-radius: 12px; color: #f0ede8; padding: 0.8rem; font-size: 1rem; }
 .ws-publish-btn { background: #d97757; color: #fff; border: 0; border-radius: 999px; padding: 0.9rem; font-size: 1rem; font-weight: 600; cursor: pointer; }
+
+.ws-nav svg { width: 20px; height: 20px; }
+.ws-file svg { width: 14px; height: 14px; vertical-align: -2px; }

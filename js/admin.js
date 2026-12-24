@@ -440,7 +440,7 @@ let maintenanceOn = false;
 onSnapshot(doc(db, "config", "site"), (snap) => {
   maintenanceOn = !!(snap.exists() && snap.data().maintenance);
   const b = $("maintenanceBtn");
-  if (b) b.textContent = maintenanceOn ? "🌙 bakım: AÇIK" : "🌙 bakım: kapalı";
+  if (b) b.textContent = maintenanceOn ? "bakım: AÇIK" : "bakım: kapalı";
 }, () => {});
 $("maintenanceBtn")?.addEventListener("click", async () => {
   try {
