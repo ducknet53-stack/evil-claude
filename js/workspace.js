@@ -87,8 +87,8 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
     const head = panel.querySelector("#wsActivityHead");
     if (head) head.textContent = chat.previewActivity || "";
     if (panel.hidden) return;
-    const editing = body.querySelector("#wsCode");
-    if (isAdmin && view === "code" && editing && document.activeElement === editing) return;
+    if (body.contains(document.activeElement) &&
+        ["TEXTAREA", "INPUT", "SELECT"].includes(document.activeElement.tagName)) return;
 
     if (view === "preview") {
       title.textContent = "Preview";
