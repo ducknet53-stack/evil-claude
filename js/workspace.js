@@ -76,7 +76,7 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
     // aktivite satırı (sohbette, shimmer)
     if (on && chat.previewActivity) {
       activity.hidden = false;
-      const done = chat.previewStatus === "done";
+      const done = chat.previewStatus === "done" && chat.status !== "waiting";
       activity.innerHTML = done
         ? `<div class="ws-done-card">
              <span class="ws-done-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
