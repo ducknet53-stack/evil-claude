@@ -1,5 +1,5 @@
 // Preview / Kod / Publish çalışma alanı (kullanıcı: sadece görür, admin: yazar)
-import { db } from "./firebase.js";
+import { db, auth } from "./firebase.js";
 import {
   doc, setDoc, collection, onSnapshot, serverTimestamp, deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -180,12 +180,40 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
                <p><strong>Nerede yayınlansın:</strong> ${esc(req.where)}</p>
                <p><strong>Açıklama:</strong> ${esc(req.note || "-")}</p>
                <p><strong>Durum:</strong> ${esc(req.status || "bekliyor")}</p>
-               <button id="wsPublishDone" class="logout-btn">✓ yayınlandı işaretle</button>
+               ${req.url ? `<p><strong>Link:</strong> <a href="${esc(req.url)}" target="_blank" rel="noopener">${esc(req.url)}</a></p>` : ""}
+               <button id="wsPublishNow" class="ws-publish-btn" type="button">Hemen yayınla (Vercel)</button>
+               <p class="ws-empty" id="wsPublishMsg"></p>
+               <label>veya linki elle yapıştır<input id="wsPublishUrl" placeholder="https://..." value="${esc(req.url || "")}" /></label>
+               <button id="wsPublishDone" class="logout-btn">✓ linkle yayınlandı işaretle</button>
              </div>`
           : "<p class='ws-empty'>Bu sohbette publish isteği yok.</p>";
         const doneBtn = body.querySelector("#wsPublishDone");
-        if (doneBtn) doneBtn.onclick = () => setDoc(doc(db, "chats", chatId),
-          { publishRequest: { ...req, status: "yayınlandı" } }, { merge: true }).catch(() => {});
+        if (doneBtn) doneBtn.onclick = () => {
+          const url = body.querySelector("#wsPublishUrl").value.trim();
+          if (!url) { body.querySelector("#wsPublishMsg").textContent = "Önce linki yapıştır."; return; }
+          setDoc(doc(db, "chats", chatId),
+            { publishRequest: { ...req, status: "yayınlandı", url } }, { merge: true }).catch(() => {});
+        };
+        const nowBtn = body.querySelector("#wsPublishNow");
+        if (nowBtn) nowBtn.onclick = async () => {
+          const msg = body.querySelector("#wsPublishMsg");
+          nowBtn.disabled = true; msg.textContent = "Yayınlanıyor...";
+          try {
+            const idToken = await auth.currentUser.getIdToken();
+            const r = await fetch("/api/publish", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: "Bearer " + idToken },
+              body: JSON.stringify({ siteName: req.siteName, files })
+            });
+            const data = await r.json();
+            if (data.ok) {
+              await setDoc(doc(db, "chats", chatId),
+                { publishRequest: { ...req, status: "yayınlandı", url: data.url } }, { merge: true });
+              msg.textContent = "Yayınlandı: " + data.url;
+            } else msg.textContent = "Yayınlanamadı: " + (data.reason || data.error || "bilinmeyen hata");
+          } catch (e) { msg.textContent = "Yayınlanamadı: " + e.message; }
+          nowBtn.disabled = false;
+        };
       } else {
         body.innerHTML = `
           <form id="wsPublishForm" class="ws-publish-form">
@@ -198,6 +226,7 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
             <label>Not (isteğe bağlı)<textarea id="wsNote" rows="3" placeholder="örn. alan adım olsun">${esc(req?.note || "")}</textarea></label>
             <button class="ws-publish-btn" type="submit">Yayın isteği gönder</button>
             ${req ? `<p class="ws-empty">İsteğin gönderildi · durum: ${esc(req.status || "bekliyor")}</p>` : ""}
+            ${req?.url ? `<p class="ws-empty">Siten yayında: <a href="${esc(req.url)}" target="_blank" rel="noopener">${esc(req.url)}</a></p>` : ""}
           </form>`;
         body.querySelector("#wsPublishForm").onsubmit = async (e) => {
           e.preventDefault();

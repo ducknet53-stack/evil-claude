@@ -451,4 +451,4 @@ $("maintenanceBtn")?.addEventListener("click", async () => {
   }
 });
 
-import("./workspace.js?v=20261224-12").then((m) => m.initWorkspace({ isAdmin: true, getChatId: () => currentChatId, getEmail: () => currentEmail })).catch(() => {});
+import("./workspace.js?v=20261224-13").then((m) => m.initWorkspace({ isAdmin: true, getChatId: () => currentChatId, getEmail: () => currentEmail })).catch(() => {});
