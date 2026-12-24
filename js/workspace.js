@@ -182,7 +182,7 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
                <p><strong>Durum:</strong> ${esc(req.status || "bekliyor")}</p>
                ${req.url ? `<p><strong>Link:</strong> <a href="${esc(req.url)}" target="_blank" rel="noopener">${esc(req.url)}</a></p>` : ""}
                <button id="wsPublishNow" class="ws-publish-btn" type="button">Hemen yayınla (Vercel)</button>
-               <p class="ws-empty" id="wsPublishMsg"></p>
+               <p class="ws-empty" id="wsPublishMsg">${publishing ? '<span class="shimmer-text">Site yayınlanıyor</span>' : esc(publishMsg)}</p>
                <label>veya linki elle yapıştır<input id="wsPublishUrl" placeholder="https://..." value="${esc(req.url || "")}" /></label>
                <button id="wsPublishDone" class="logout-btn">✓ linkle yayınlandı işaretle</button>
              </div>`
@@ -197,7 +197,7 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
         const nowBtn = body.querySelector("#wsPublishNow");
         if (nowBtn) nowBtn.onclick = async () => {
           const msg = body.querySelector("#wsPublishMsg");
-          nowBtn.disabled = true; msg.innerHTML = '<span class="shimmer-text">Site yayınlanıyor</span>'; setActivity("Site yayınlanıyor");
+          publishing = true; publishMsg = ""; nowBtn.disabled = true; msg.innerHTML = '<span class="shimmer-text">Site yayınlanıyor</span>'; setActivity("Site yayınlanıyor");
           try {
             const idToken = await auth.currentUser.getIdToken();
             const r = await fetch("/api/publish", {
@@ -209,10 +209,10 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
             if (data.ok) {
               await setDoc(doc(db, "chats", chatId),
                 { publishRequest: { ...req, status: "yayınlandı", url: data.url } }, { merge: true });
-              msg.textContent = "Yayınlandı: " + data.url; setActivity("Site yayınlandı", "done");
-            } else msg.textContent = "Yayınlanamadı: " + (data.reason || data.error || "bilinmeyen hata");
-          } catch (e) { msg.textContent = "Yayınlanamadı: " + e.message; }
-          nowBtn.disabled = false;
+              publishMsg = "Yayınlandı: " + data.url; setActivity("Site yayınlandı", "done");
+            } else { publishMsg = "Yayınlanamadı: " + (data.reason || data.error || "bilinmeyen hata"); setActivity("Yayınlanamadı"); }
+          } catch (e) { publishMsg = "Yayınlanamadı: " + e.message; setActivity("Yayınlanamadı"); }
+          publishing = false; render();
         };
       } else {
         body.innerHTML = `
