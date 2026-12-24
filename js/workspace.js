@@ -40,6 +40,7 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
   if (messagesEl) messagesEl.appendChild(activity);
 
   let chatId = null, chat = {}, files = [], view = "chat", openFile = null;
+  let publishing = false, publishMsg = "";
   let unsubChat = null, unsubFiles = null;
 
   const setActivity = async (text, status = "working") => {
