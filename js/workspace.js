@@ -197,7 +197,7 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
         const nowBtn = body.querySelector("#wsPublishNow");
         if (nowBtn) nowBtn.onclick = async () => {
           const msg = body.querySelector("#wsPublishMsg");
-          nowBtn.disabled = true; msg.textContent = "Yayınlanıyor...";
+          nowBtn.disabled = true; msg.innerHTML = '<span class="shimmer-text">Site yayınlanıyor</span>'; setActivity("Site yayınlanıyor");
           try {
             const idToken = await auth.currentUser.getIdToken();
             const r = await fetch("/api/publish", {
@@ -209,7 +209,7 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
             if (data.ok) {
               await setDoc(doc(db, "chats", chatId),
                 { publishRequest: { ...req, status: "yayınlandı", url: data.url } }, { merge: true });
-              msg.textContent = "Yayınlandı: " + data.url;
+              msg.textContent = "Yayınlandı: " + data.url; setActivity("Site yayınlandı", "done");
             } else msg.textContent = "Yayınlanamadı: " + (data.reason || data.error || "bilinmeyen hata");
           } catch (e) { msg.textContent = "Yayınlanamadı: " + e.message; }
           nowBtn.disabled = false;

@@ -541,4 +541,4 @@ onSnapshot(doc(db, "config", "site"), (snap) => {
   updateLimitUI();
 }, () => {});
 
-import("./workspace.js?v=20261224-13").then((m) => m.initWorkspace({ isAdmin: false, getChatId: () => currentChatId, getEmail: () => (currentUser && currentUser.email) })).catch(() => {});
+import("./workspace.js?v=20261224-14").then((m) => m.initWorkspace({ isAdmin: false, getChatId: () => currentChatId, getEmail: () => (currentUser && currentUser.email) })).catch(() => {});
