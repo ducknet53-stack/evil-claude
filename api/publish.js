@@ -18,7 +18,16 @@ module.exports = async (req, res) => {
     const list = (files || []).filter((f) => f && f.name && typeof f.content === "string")
       .map((f) => ({ file: f.name, data: f.content }));
     if (!list.length) return res.status(200).json({ ok: false, reason: "no files" });
-    const r = await fetch("https://api.vercel.com/v13/deployments", {
+    let teamQuery = "";
+    try {
+      const tr = await fetch("https://api.vercel.com/v2/teams", {
+        headers: { Authorization: `Bearer ${process.env.VERCEL_TOKEN}` },
+      });
+      const td = await tr.json().catch(() => ({}));
+      const team = td.teams && td.teams[0];
+      if (team) teamQuery = "?teamId=" + team.id;
+    } catch {}
+    const r = await fetch("https://api.vercel.com/v13/deployments" + teamQuery, {
       method: "POST",
       headers: { Authorization: `Bearer ${process.env.VERCEL_TOKEN}`, "Content-Type": "application/json" },
       body: JSON.stringify({ name, files: list, projectSettings: { framework: null }, target: "production" }),
