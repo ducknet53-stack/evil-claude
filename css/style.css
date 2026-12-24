@@ -381,7 +381,7 @@ body {
 .ws-head { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 1rem; border-bottom: 1px solid #2a2a28; }
 .ws-head strong { font-size: 1.05rem; }
 .ws-activity-head { color: #b8b5ae; font-size: 0.85rem; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ws-body { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: 5.2rem; }
+.ws-body { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: 7rem; }
 .ws-frame { flex: 1; width: 100%; border: 0; background: #fff; }
 .ws-files { display: flex; gap: 0.4rem; flex-wrap: wrap; padding: 0.7rem 1rem; border-bottom: 1px solid #2a2a28; }
 .ws-file { border: 1px solid #3a3a36; background: #262624; color: #e8e6e3; border-radius: 999px; padding: 0.4rem 0.8rem; cursor: pointer; }
@@ -405,3 +405,14 @@ body {
 
 .ws-nav svg { width: 20px; height: 20px; }
 .ws-file svg { width: 14px; height: 14px; vertical-align: -2px; }
+
+.ws-done-card { display: flex; align-items: center; gap: 0.8rem; width: 100%; box-sizing: border-box;
+  background: linear-gradient(135deg, #262624, #1f2a22); border: 1px solid #2f4a38; border-radius: 16px; padding: 0.85rem 1rem; }
+.ws-done-check { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #22c55e; color: #0c1a10;
+  display: flex; align-items: center; justify-content: center; }
+.ws-done-check svg { width: 18px; height: 18px; }
+.ws-done-text { flex: 1; display: flex; flex-direction: column; }
+.ws-done-text strong { color: #f0ede8; }
+.ws-done-text small { color: #b8b5ae; }
+.ws-done-open { flex: none; border: 0; border-radius: 999px; background: #d97757; color: #fff;
+  padding: 0.55rem 0.95rem; font-weight: 600; cursor: pointer; }

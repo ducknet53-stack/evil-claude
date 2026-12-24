@@ -77,13 +77,26 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
       activity.hidden = false;
       const done = chat.previewStatus === "done";
       activity.innerHTML = done
-        ? `<span class="ws-done">✓ ${esc(chat.previewActivity)}</span>`
+        ? `<div class="ws-done-card">
+             <span class="ws-done-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+             <div class="ws-done-text"><strong>${esc(chat.previewActivity)}</strong><small>Site hazır, preview'dan bakabilirsin.</small></div>
+             <button class="ws-done-open" type="button">Preview'ı aç</button>
+           </div>`
         : `<img src="https://i.imgur.com/fokpTZI.png" alt="" /><span class="shimmer-text">${esc(chat.previewActivity)}</span>`;
+      const openBtn = activity.querySelector(".ws-done-open");
+      if (openBtn) openBtn.onclick = () => { view = "preview"; panel.hidden = false; render(); };
       if (messagesEl && activity.dataset.text !== chat.previewActivity) {
         activity.dataset.text = chat.previewActivity;
         messagesEl.scrollTop = messagesEl.scrollHeight;
       }
     } else activity.hidden = true;
+    const doneBtnEl = panel.querySelector("#wsDoneBtn");
+    if (doneBtnEl) {
+      const isDone = chat.previewStatus === "done";
+      doneBtnEl.disabled = isDone;
+      doneBtnEl.textContent = isDone ? "✓ işlem bitti" : "✓ işlemi bitir";
+      doneBtnEl.style.opacity = isDone ? "0.45" : "";
+    }
     const head = panel.querySelector("#wsActivityHead");
     if (head) head.textContent = chat.previewActivity || "";
     if (panel.hidden) return;
