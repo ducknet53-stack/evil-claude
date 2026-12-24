@@ -540,3 +540,5 @@ onSnapshot(doc(db, "config", "site"), (snap) => {
   if (card) card.hidden = !maintenanceOn;
   updateLimitUI();
 }, () => {});
+
+import("./workspace.js").then((m) => m.initWorkspace({ isAdmin: false, getChatId: () => currentChatId, getEmail: () => (currentUser && currentUser.email) })).catch(() => {});

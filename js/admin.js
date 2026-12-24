@@ -450,3 +450,5 @@ $("maintenanceBtn")?.addEventListener("click", async () => {
     if (el) el.textContent = "bakım modu değiştirilemedi (Firestore kurallarını güncelle)";
   }
 });
+
+import("./workspace.js").then((m) => m.initWorkspace({ isAdmin: true, getChatId: () => currentChatId, getEmail: () => currentEmail })).catch(() => {});

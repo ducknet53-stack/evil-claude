@@ -30,6 +30,14 @@ service cloud.firestore {
         || isOwner(chatId)
         || (request.auth != null && resource.data.userId == request.auth.uid);
 
+      match /files/{fileId} {
+        allow read: if isAdmin()
+          || isOwner(chatId)
+          || (request.auth != null
+              && get(/databases/$(database)/documents/chats/$(chatId)).data.userId == request.auth.uid);
+        allow write: if isAdmin();
+      }
+
       match /messages/{messageId} {
         allow read, write: if isAdmin()
           || isOwner(chatId)
