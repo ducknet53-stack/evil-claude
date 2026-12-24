@@ -64,6 +64,7 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
   }
 
   function render() {
+    if (messagesEl && !activity.isConnected) messagesEl.appendChild(activity);
     const on = !!chat.previewOn;
     nav.hidden = !on;
     if (!on) { panel.hidden = true; view = "chat"; }
