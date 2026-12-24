@@ -37,7 +37,7 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
   activity.className = "ws-activity";
   activity.hidden = true;
   const messagesEl = document.getElementById("messages");
-  if (messagesEl) messagesEl.after(activity);
+  if (messagesEl) messagesEl.appendChild(activity);
 
   let chatId = null, chat = {}, files = [], view = "chat", openFile = null;
   let unsubChat = null, unsubFiles = null;
@@ -76,6 +76,10 @@ export function initWorkspace({ isAdmin, getChatId, getEmail }) {
       activity.innerHTML = done
         ? `<span class="ws-done">✓ ${esc(chat.previewActivity)}</span>`
         : `<img src="https://i.imgur.com/fokpTZI.png" alt="" /><span class="shimmer-text">${esc(chat.previewActivity)}</span>`;
+      if (messagesEl && activity.dataset.text !== chat.previewActivity) {
+        activity.dataset.text = chat.previewActivity;
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
     } else activity.hidden = true;
     const head = panel.querySelector("#wsActivityHead");
     if (head) head.textContent = chat.previewActivity || "";
